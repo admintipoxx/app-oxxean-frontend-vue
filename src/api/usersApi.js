@@ -1,0 +1,45 @@
+import api from './axios';
+
+export async function login(nombreUsuario, passwordUsuario) {
+  try {
+    const response = await api.post('/auth/login', {
+      nombreUsuario,
+      passwordUsuario
+    });
+    return response.data;
+  } catch (error) {
+    const message = error.response?.data?.message || 'Error de conexión';
+    throw new Error(message);
+  }
+}
+
+export async function getAllUsers() {
+  try {
+    const token = localStorage.getItem('token');
+    const response = await api.get('/users', {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    });
+    return response.data; 
+  } catch (error) {
+    const message = error.response?.data?.message || 'Error al obtener usuarios';
+    throw new Error(message);
+  }
+}
+
+export async function registerUser(userData) {
+    try {
+        const response = await api.post('/users/register', {
+            nombreUsuario: userData.nombreUsuario,
+            passwordUsuario: userData.passwordUsuario,
+            status: Number(userData.status),
+            idTipoRolUsuario: Number(userData.idTipoRolUsuario)
+        });
+        return response.data;
+    } catch (error) {
+        const message = error.response?.data?.message || 'Error al registrar usuario';
+        throw new Error(message);
+    }
+}
+

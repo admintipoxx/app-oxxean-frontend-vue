@@ -1,0 +1,140 @@
+/*Text Color Oxxean*/
+.text-oxxean-primary-dark {
+  color:#1D1C4D ;
+}
+
+.text-oxxean-primary {
+  color: #1E6181;
+}
+
+.text-oxxean-dark {
+  color: #231F20;
+}
+
+.text-oxxean-secondary {
+  color:#939598 ;
+}
+
+/*Background Oxxean*/
+.bg-oxxean-primary-dark {
+  background-color: #1D1C4D;
+}
+
+.bg-oxxean-primary{
+  background-color: #1E6181;
+}
+
+.bg-oxxean-dark{
+  background-color: #231F20;
+}
+
+.bg-oxxean-secondary{
+  background-color: #939598;
+}
+
+/*Button Oxxean Login*/
+.btn-oxxean-login {
+  display: inline-block;
+  padding: 10px 20px;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  border-radius: 6px;
+  
+  /* Colores y Borde */
+  background-color: #1D1C4D; 
+  color: #ffffff;
+  border: 1px solid #1D1C4D;
+  transition: background-color 0.3s ease, border-color 0.3s ease, transform 0.1s ease;
+}
+
+.btn-oxxean-login:hover {
+  background-color: #1E6181;
+  border-color: #004a9b;
+}
+
+.btn-oxxean-login:active {
+  transform: scale(0.98); 
+}
+
+.btn-oxxean-login:disabled {
+  background-color: #939598;
+  border-color: #939598;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+/*Button Oxxean Primary*/
+.btn-oxxean-primary {
+  display: inline-block;
+  font-size: 16px;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  border-radius: 6px;
+  background: #1E6181; 
+  color: #ffffff;
+  border: 1px solid #1E6181;
+  transition: background-color 0.3s ease, border-color 0.3s ease, transform 0.1s ease;
+}
+
+.btn-oxxean-primary:hover {
+  background-color: #36a3d6;
+  border-color: #36a3d6;
+  text-decoration: none;
+  color: white;
+}
+
+.btn-oxxean-primary:active {
+  transform: scale(0.98); 
+}
+
+.btn-oxxean-primary:disabled {
+  background-color: #939598;
+  border-color: #939598;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.btn-size-oxxean {
+  width: 130px;
+}
+
+.btn-size-oxxean-lg {
+    width: 200px;
+}
+
+.nav-pills .nav-link {
+  color: #6c757d;
+  background-color: #f3f1f1;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: all 0.2s;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.nav-pills .nav-link.active {
+  background-color: #1E6181 !important;
+  color: #fff;
+}
+
+/* Escondemos el input real */
+input[type="file"] {
+  display: none;
+}
+
+.btn-upload {
+  display: inline-block;
+  padding: 4px 8px;
+  background-color: #f8f9fa;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.btn-upload:hover {
+  background-color: #e2e6ea;
+}
