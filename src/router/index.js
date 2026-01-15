@@ -19,15 +19,15 @@ const routes = [
     meta: {requiresAuth: true, role: [1]}
   },
   {
-    path: '/recursos-humanos',
-    name: 'RecursosHumanos',
-    component: () => import('../views/RecursosHumanos.vue'),
+    path: '/gestion-personas',
+    name: 'GestionPersonas',
+    component: () => import('../views/GestionPersonas.vue'),
     meta: {requiresAuth: true, roles: [1]}
   },
   {
-    path: '/recursos-humanos/nuevo-empleado',
-    name: 'NuevoEmpleado',
-    component: () => import('../components/RecursosHumanos/NuevoEmpleado.vue'),
+    path: '/gestion-personas/nueva-ficha-empleado',
+    name: 'NuevaFichaEmpleado',
+    component: () => import('../components/GestionPersonas/NuevaFichaEmpleado.vue'),
     meta: {requiresAuth: true, role: [1]}
   },
   {

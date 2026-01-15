@@ -1,73 +1,94 @@
 <script setup>
-  import { ref, computed, watch } from 'vue';
-  import XLSX from 'xlsx-js-style/dist/xlsx.bundle.js';
+import { ref, computed, watch } from 'vue';
+import XLSX from 'xlsx-js-style/dist/xlsx.bundle.js';
 
-  const props = defineProps({
-    data: Array,
-    columns: Array,
-    loading: Boolean,
-    searchPlaceholder: String,
-    filterKey: String,
-    fileName: { type: String, default: 'Reporte_OXXEAN' }
+const props = defineProps({
+  data: Array,
+  columns: Array,
+  loading: Boolean,
+  searchPlaceholder: String,
+  filterKey: String,
+  fileName: { type: String, default: 'Reporte_OXXEAN' }
+});
+
+const filterText = ref('');
+const currentPage = ref(1);
+const itemsPerPage = 10;
+const maxVisiblePages = 5; // Cantidad de números a mostrar en el paginador
+
+// Resetear a la página 1 cuando se busca algo
+watch(filterText, () => currentPage.value = 1);
+
+// Lógica de filtrado por texto
+const filteredData = computed(() => {
+  if (!filterText.value) return props.data;
+  return props.data.filter(item => {
+    const value = item[props.filterKey] || '';
+    return value.toString().toLowerCase().includes(filterText.value.toLowerCase());
+  });
+});
+
+// Lógica de Paginación
+const totalPages = computed(() => Math.ceil(filteredData.value.length / itemsPerPage) || 1);
+
+const paginatedData = computed(() => {
+  const start = (currentPage.value - 1) * itemsPerPage;
+  return filteredData.value.slice(start, start + itemsPerPage);
+});
+
+// Generar el rango de números visibles (ej: 1, 2, 3, 4, 5)
+const displayedPages = computed(() => {
+  const pages = [];
+  let startPage = Math.max(currentPage.value - Math.floor(maxVisiblePages / 2), 1);
+  let endPage = startPage + maxVisiblePages - 1;
+
+  if (endPage > totalPages.value) {
+    endPage = totalPages.value;
+    startPage = Math.max(endPage - maxVisiblePages + 1, 1);
+  }
+
+  for (let i = startPage; i <= endPage; i++) {
+    pages.push(i);
+  }
+  return pages;
+});
+
+const setPage = (page) => {
+  if (page >= 1 && page <= totalPages.value) {
+    currentPage.value = page;
+  }
+};
+
+// Exportación a Excel
+const exportExcel = () => {
+  const headers = props.columns.map(col => col.label);
+  const dataRows = filteredData.value.map(item => {
+    return props.columns.map(col => item[col.key]);
   });
 
-  const filterText = ref('');
-  const currentPage = ref(1);
-  const itemsPerPage = 10;
+  const worksheet = XLSX.utils.aoa_to_sheet([headers, ...dataRows]);
+  
+  // Estilos para el encabezado del Excel
+  const range = XLSX.utils.decode_range(worksheet['!ref']);
+  for (let C = range.s.c; C <= range.e.c; ++C) {
+    const address = XLSX.utils.encode_col(C) + "1"; 
+    if (!worksheet[address]) continue;
+    
+    worksheet[address].s = {
+      fill: { fgColor: { rgb: "1E6181" } },
+      font: { name: 'Arial', sz: 11, bold: true, color: { rgb: "FFFFFF" } },
+      alignment: { vertical: "center", horizontal: "center" }
+    };
+  }
 
-  watch(filterText, () => currentPage.value = 1);
+  worksheet['!cols'] = props.columns.map(() => ({ wch: 22 }));
 
-  const filteredData = computed(() => {
-    if (!filterText.value) return props.data;
-    return props.data.filter(item => {
-      const value = item[props.filterKey] || '';
-      return value.toString().toLowerCase().includes(filterText.value.toLowerCase());
-    });
-  });
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, worksheet, "Datos");
+  XLSX.writeFile(workbook, `${props.fileName}.xlsx`);
+};
 
-  const totalPages = computed(() => Math.ceil(filteredData.value.length / itemsPerPage) || 1);
-  const paginatedData = computed(() => {
-    const start = (currentPage.value - 1) * itemsPerPage;
-    return filteredData.value.slice(start, start + itemsPerPage);
-  });
-
-  const exportExcel = () => {
-    const headers = props.columns.map(col => col.label);
-    const dataRows = filteredData.value.map(item => {
-      return props.columns.map(col => item[col.key]);
-    });
-
-    const worksheet = XLSX.utils.aoa_to_sheet([headers, ...dataRows]);
-    const range = XLSX.utils.decode_range(worksheet['!ref']);
-    for (let C = range.s.c; C <= range.e.c; ++C) {
-      const address = XLSX.utils.encode_col(C) + "1"; 
-      if (!worksheet[address]) continue;
-      
-      worksheet[address].s = {
-        fill: {
-          fgColor: { rgb: "1E6181" } 
-        },
-        font: {
-          name: 'Arial',
-          sz: 11,
-          bold: true,
-          color: { rgb: "FFFFFF" } 
-        },
-        alignment: {
-          vertical: "center",
-          horizontal: "center"
-        }
-      };
-    }
-
-    worksheet['!cols'] = props.columns.map(() => ({ wch: 22 }));
-
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Datos");
-    XLSX.writeFile(workbook, `${props.fileName}.xlsx`);
-  };
-
-  const printTable = () => window.print();
+const printTable = () => window.print();
 </script>
 
 <template>
@@ -153,16 +174,35 @@
       <small class="text-muted font-italic">
         Mostrando {{ paginatedData.length }} de {{ filteredData.length }} registros
       </small>
-      <nav>
+      
+      <nav aria-label="Navegación de tabla">
         <ul class="pagination pagination-sm mb-0">
           <li class="page-item" :class="{ disabled: currentPage === 1 }">
-            <button class="page-link shadow-none" @click="currentPage--">&laquo;</button>
+            <button class="page-link shadow-none" @click="setPage(1)" title="Primero">
+              <i class="fas fa-angle-double-left"></i>
+            </button>
           </li>
-          <li class="page-item active">
-            <span class="page-link">{{ currentPage }}</span>
+
+          <li class="page-item" :class="{ disabled: currentPage === 1 }">
+            <button class="page-link shadow-none" @click="setPage(currentPage - 1)">
+              <i class="fas fa-angle-left"></i>
+            </button>
           </li>
+
+          <li v-for="page in displayedPages" :key="page" class="page-item" :class="{ active: currentPage === page }">
+            <button class="page-link shadow-none" @click="setPage(page)">{{ page }}</button>
+          </li>
+
           <li class="page-item" :class="{ disabled: currentPage === totalPages }">
-            <button class="page-link shadow-none" @click="currentPage++">&raquo;</button>
+            <button class="page-link shadow-none" @click="setPage(currentPage + 1)">
+              <i class="fas fa-angle-right"></i>
+            </button>
+          </li>
+
+          <li class="page-item" :class="{ disabled: currentPage === totalPages }">
+            <button class="page-link shadow-none" @click="setPage(totalPages)" title="Último">
+              <i class="fas fa-angle-double-right"></i>
+            </button>
           </li>
         </ul>
       </nav>
@@ -171,6 +211,10 @@
 </template>
 
 <style scoped>
+.table td {
+  padding: 8px 6px;
+  vertical-align: middle;
+}
 .fixed-layout {
   table-layout: fixed;
   width: 100%;
@@ -178,7 +222,7 @@
 
 .table-wrapper {
   background: white;
-  border-radius: 12px 12px 0 0;
+  border-radius: 7px;
   overflow: hidden;
 }
 
@@ -204,15 +248,34 @@
   min-width: 280px;
 }
 
+/* Estilos Paginador */
 .page-link {
   color: #1E6181;
   cursor: pointer;
+  min-width: 25px;
+  text-align: center;
+  border: 1px solid #dee2e6;
+  margin: 0 2px;
+  border-radius: 4px !important;
+  transition: all 0.2s;
 }
 
 .page-item.active .page-link {
   background-color: #1E6181 !important;
   border-color: #1E6181 !important;
   color: white !important;
+  font-weight: bold;
+}
+
+.page-item.disabled .page-link {
+  color: #c0c0c0;
+  pointer-events: none;
+  background-color: #f8f9fa;
+}
+
+.page-link:hover:not(.disabled) {
+  background-color: #e9ecef;
+  color: #15465d;
 }
 
 .text-truncate {

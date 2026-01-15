@@ -73,7 +73,8 @@
   text-align: center;
   text-decoration: none;
   cursor: pointer;
-  border-radius: 6px;
+  padding: 4px;
+  border-radius: 4px;
   background: #1E6181; 
   color: #ffffff;
   border: 1px solid #1E6181;
@@ -118,6 +119,11 @@
 .nav-pills .nav-link.active {
   background-color: #1E6181 !important;
   color: #fff;
+}
+
+.nav-pills .nav-link:hover {
+    background-color: rgba(30, 97, 129, 0.1);
+    color: #1E6181;
 }
 
 /* Escondemos el input real */

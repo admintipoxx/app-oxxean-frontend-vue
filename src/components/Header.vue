@@ -1,14 +1,14 @@
 <template>
   <nav class="navbar navbar-light bg-white sticky-top shadow-sm justify-content-center custom-header no-print mt-2 ml-2 rounded-lg">
     <div class="navbar-brand d-flex align-items-center">
-      <img src="/icons/1.png" width="110" height="40" alt="Logo">
+      <img class="" src="/icons/1.png" width="100" height="35" alt="Logo">
     </div>
   </nav>
 </template>
 
 <style scoped>
 .custom-header {
-  height: 60px;
+  height: 50px;
   width: 98.8%; 
   border-bottom: 1px solid #eee;
   z-index: 1000;

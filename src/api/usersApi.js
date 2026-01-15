@@ -43,3 +43,13 @@ export async function registerUser(userData) {
     }
 }
 
+export async function getAllUsersCharge() {
+  try {
+      const response = await api.get('/users/jefatura-supervisores');
+      return response;
+  } catch (error) {
+      console.error("Error al obtener Jefaturas - Supervisores:", error.response?.data || error.message);
+      throw error.response?.data || error;
+  }
+}
+

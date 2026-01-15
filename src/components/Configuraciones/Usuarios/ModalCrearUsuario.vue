@@ -112,10 +112,10 @@ const handleSubmit = async () => {
               </div>
 
               <div class="d-flex justify-content-end mt-4 border-top pt-3">
-                <button type="button" class="btn  btn-outline-secondary mr-2" @click="closeModal" :disabled="loading">
+                <button type="button" class="btn btn-sm btn-outline-secondary mr-2" @click="closeModal" :disabled="loading">
                  <i class="fa-solid fa-circle-xmark"></i> Cancelar
                 </button>
-                <button type="submit" class=" btn-oxxean-primary bg-oxxean-primary" :disabled="loading">
+                <button type="submit" class="btn-sm btn-oxxean-primary bg-oxxean-primary" :disabled="loading">
                   <span v-if="loading" class="spinner-border spinner-border-sm mr-1"></span>
                   <i class="fa-solid fa-circle-check"></i>
                   {{ loading ? 'Registrando...' : 'Crear Usuario' }}

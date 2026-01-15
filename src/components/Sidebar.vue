@@ -30,17 +30,16 @@
                 <span class="icon"><i class="fas fa-home"></i></span>
                 <span v-if="!isCollapsed" class="link-text">Inicio</span>
             </router-link>
-            <router-link to="/recursos-humanos" class="nav-link mb-1" title="Recursos Humandos" active-class="active">
+            <router-link to="/gestion-personas" class="nav-link mb-1" title="Gestión Personas" active-class="active">
                 <span class="icon"><i class="fa-solid fa-people-arrows"></i></span>
                 <span v-if="!isCollapsed" class="link-text">Nombradas</span>
             </router-link>
-
             <router-link to="/configuracion" class="nav-link mb-1" title="Configuración" active-class="active">
                 <span class="icon"><i class="fas fa-cog"></i></span>
                 <span v-if="!isCollapsed" class="link-text">Ajustes</span>
             </router-link>
         </nav>
-        <div class="logout-section p-2">
+        <div class="logout-section p-1">
             <button @click="handleLogout" class="btn-logout rounded" title="Cerrar Sesión">
                 <span class="icon"><i class="fas fa-sign-out-alt"></i></span>
                 <span v-if="!isCollapsed" class="link-text">Cerrar Sesión</span>
@@ -63,14 +62,14 @@
 }
 
 .sidebar.collapsed {
-    width: 60px;
+    width: 55px;
 }
 
 .toggle-container {
     height: 55px;
     display: flex;
     align-items: center;
-    padding: 0 15px;
+    padding: 0 14px;
 }
 
 .btn-toggle {
@@ -83,7 +82,7 @@
 
 .nav-link {
     color: #7f8c8d; 
-    padding: 12px 0;
+    padding: 11px 0;
     display: flex;
     align-items: center;
     text-decoration: none;
@@ -103,7 +102,7 @@
 }
 
 .icon {
-    min-width: 50px; 
+    min-width: 45px; 
     text-align: center;
     font-size: 1.1rem;
 }
