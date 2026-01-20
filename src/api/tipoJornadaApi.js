@@ -2,40 +2,36 @@ import api from './axios';
 
 export const obtenerTiposJornada = async () => {
     try {
-        const response = await api.get('/tipo-jornada');
-        return response;
+        const { data } = await api.get('/tipo-jornada');
+        return data;
     } catch (error) {
-        console.error("Error al obtener tipos de jornada:", error.response?.data || error.message);
         throw error.response?.data || error;
     }
 };
 
 export const crearTipoJornada = async (datos) => {
     try {
-        const response = await api.post('/tipo-jornada', datos);
-        return response;
+        const { data } = await api.post('/tipo-jornada', datos);
+        return data;
     } catch (error) {
-        console.error("Error al crear tipo de jornada:", error.response?.data || error.message);
         throw error.response?.data || error;
     }
 };
 
 export const actualizarTipoJornada = async (id, datos) => {
     try {
-        const response = await api.patch(`/tipo-jornada/${id}`, datos);
-        return response;
+        const { data } = await api.patch(`/tipo-jornada/${id}`, datos);
+        return data;
     } catch (error) {
-        console.error("Error al actualizar tipo de jornada:", error.response?.data || error.message);
         throw error.response?.data || error;
     }
 };
 
 export const eliminarTipoJornada = async (id) => {
     try {
-        const response = await api.delete(`/tipo-jornada/${id}`);
-        return response;
+        const { data } = await api.delete(`/tipo-jornada/${id}`);
+        return data;
     } catch (error) {
-        console.error("Error al eliminar tipo de jornada:", error.response?.data || error.message);
         throw error.response?.data || error;
     }
 };

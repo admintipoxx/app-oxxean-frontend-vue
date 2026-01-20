@@ -32,7 +32,6 @@ export const crearTipoDocumento = async (tipoDocumentoDto) => {
 
 export const actualizarTipoDocumento = async (updateDto) => {
     try {
-        // Tu controller recibe el DTO por Body en el método PUT
         const { data } = await api.put('/tipo-documento', updateDto);
         return data;
     } catch (error) {

@@ -39,7 +39,6 @@ const cargarRoles = async () => {
     }
 };
 
-// Limpiar y cargar cada vez que el modal se abre
 watch(() => props.isVisible, (newVal) => {
     if (newVal) {
         cargarRoles();
@@ -58,7 +57,7 @@ const handleSubmit = async () => {
     try {
         await registerUser(form);
         alert("Usuario creado exitosamente");
-        emit('userCreated'); // Avisa al padre para refrescar tabla
+        emit('userCreated'); 
         closeModal();
     } catch (error) {
         alert(error.message || "Error al registrar usuario");

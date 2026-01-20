@@ -1,6 +1,6 @@
 <script setup>
 import { ref, onMounted } from 'vue';
-import DataTable from '@/utils/DataTableComponents.vue';
+import DataTableComponents from '@/utils/DataTableComponents.vue';
 
 // 1. Definir las columnas ampliadas
 const userColumns = [
@@ -69,7 +69,7 @@ onMounted(() => {
                                 <i class="fas fa-plus mr-1"></i> Nuevo
                             </router-link>
                         </div>
-                        <DataTable :data="users"  :columns="userColumns"  :loading="loadingUsers" filterKey="nombreUsuario" searchPlaceholder="nombre">
+                        <DataTableComponents :data="users"  :columns="userColumns"  :loading="loadingUsers" filterKey="nombreUsuario" searchPlaceholder="nombre">
                             <template #cell-status="{ item }">
                                 <span class="badge px-4 py-2 rounded-pill"
                                     :class="{ 'badge-warning text-dark': item.status === 1, 'badge-danger': item.status === 2, 'badge-success': item.status === 3}"
@@ -86,7 +86,7 @@ onMounted(() => {
                                 <i class="fas fa-trash"></i>
                                 </button>
                             </template>
-                        </DataTable>
+                        </DataTableComponents>
                     </div>
 
                     <div class="tab-pane fade" id="pills-roles" role="tabpanel" aria-labelledby="pills-roles-tab">
@@ -97,7 +97,7 @@ onMounted(() => {
                             </button>
                         </div>
                         <!----
-                        <DataTable 
+                        <DataTableComponents 
                             :data="roles" 
                             :columns="roleColumns" 
                             :loading="loadingRoles"
@@ -113,7 +113,7 @@ onMounted(() => {
                                 <i class="fas fa-trash"></i>
                                 </button>
                             </template>
-                        </DataTable>
+                        </DataTableComponents>
                         --->
                     </div>
                 </div>

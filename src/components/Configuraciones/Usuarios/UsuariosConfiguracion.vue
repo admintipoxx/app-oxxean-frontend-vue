@@ -1,7 +1,7 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import { getAllUsers } from '@/api/usersApi';
-import DataTable from '@/utils/DataTableComponents.vue';
+import DataTableComponents from '@/utils/DataTableComponents.vue';
 import ModalCrearUsuario from '@/components/Configuraciones/Usuarios/ModalCrearUsuario.vue';
 
 const users = ref([]);
@@ -41,7 +41,7 @@ onMounted(fetchUsers);
     </button>
   </div>
 
-  <DataTable :data="users" :columns="userColumns" :loading="loadingUsers" filterKey="nombreUsuario" searchPlaceholder="nombre">
+  <DataTableComponents :data="users" :columns="userColumns" :loading="loadingUsers" filterKey="nombreUsuario" searchPlaceholder="nombre">
     <template #cell-status="{ item }">
       <span class="badge px-4 py-2 rounded-pill" :class="item.status === 1 ? 'badge-success' : 'badge-danger'">
         {{ item.status === 1 ? 'Activo' : 'Inactivo' }}
@@ -51,7 +51,7 @@ onMounted(fetchUsers);
       <button class="btn btn-sm btn-warning text-white mr-2"><i class="fas fa-edit"></i></button>
       <button class="btn btn-sm btn-danger text-white"><i class="fas fa-trash"></i></button>
     </template>
-  </DataTable>
+  </DataTableComponents>
 
   <ModalCrearUsuario :isVisible="showUserModal" @close="showUserModal = false" @userCreated="fetchUsers" />
 </template>
