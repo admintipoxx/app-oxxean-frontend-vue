@@ -3,6 +3,12 @@
     import { useSelectsEmpleadoEventual } from '@/composables/useSelectsEmpleadoEventual';
     import Swal from 'sweetalert2';
     import { validarRut, formatearRut } from '@/utils/validateRut';
+    import { crearEmpleado } from '@/api/empleadoApi';
+    import { useUsuarioStore } from '@/stores/usuarioStore';
+    import { useRouter } from 'vue-router';
+
+    const usuarioStore = useUsuarioStore();
+    const router = useRouter();
 
     const { 
         tiposDocumento, listaPaises, listaSexos, listaEstadosCiviles,
@@ -18,16 +24,16 @@
     const fileName = ref('');
 
     const form = reactive({
-        nombres: '', primerApellido: '', segundoApellido: '', idTipoDocumento: '', numeroDocumento: '', idPais: '', idTipoSexo: '', idTipoEstadoCivil: '',
-        fechaNacimiento: '', telefono: '', email: '', fechaIngreso: '',
-        idTipoFormaPago: '', idTipoPeriodoPago: 2, idTipoBanco: '', idTipoCuenta: '', numeroCuenta: '',
+        idUsuario: usuarioStore.idUsuario, nombreEmpleado: '', primerApellidoEmpleado: '', segundoApellidoEmpleado: '', idTipoDocumentoEmpleado: '', numeroDocumentoEmpleado: '', idPaisNacimiento: '', idTipoSexo: '', idTipoEstadoCivil: '',
+        fechaNacimiento: '', telefonoParticular: '', emailParticular: '', fechaIngresoCompania: '',
+        idTipoFormaPago: '', idTipoPeriodoPago: 2, idTipoBanco: '', idTipoCuenta: '', numeroCuentaDatosPagoEmpleado: '',
         idTipoRegimenPrevisional: '', idTipoFondoCotizacion: '', idPlanPrevisional: '', idTipoAfc: '', planIsapreUf: 0, planIsaprePesos: 0, planIsaprePorcentual: 0,
-        estadoAPV: 1,
-        idEmpresa: '', idTipoCargo: '', idUsuario: '', idComuna: '', idTipoRecinto: '', 
+        idTipoEstadoApv: 1,
+        idEmpresa: '', idTipoCargo: '', idJefaturaSupervisor: '', idComuna: '', idTipoRecinto: '', 
         idTipoEstadoSindicato: 1, 
         idTipoContrato: 2, idTipoJornada: '', idTipoRegimenHorario: '', idTipoLabor: '', idTipoClasificacionIne: 1, idLocacion: '', 
         idTipoEstadoMutual: 1, 
-        centroCosto: ''
+        codigoCentroCosto: ''
     });
 
     const handleFile = (event) => {
@@ -37,29 +43,29 @@
 
     const handleSubmit = () => {
         const camposObligatorios = [
-            { campo: form.nombres, nombre: 'Nombres'},
-            { campo: form.primerApellido, nombre: 'Primer Apellido'},
-            { campo: form.idTipoDocumento, nombre: 'Tipo de Documento'},
-            { campo: form.numeroDocumento, nombre: 'Número de Documento'},
-            { campo: form.idPais, nombre: 'Pais de Nacimiento'},
+            { campo: form.nombreEmpleado, nombre: 'Nombre Empleado'},
+            { campo: form.primerApellidoEmpleado, nombre: 'Primer Apellido'},
+            { campo: form.idTipoDocumentoEmpleado, nombre: 'Tipo de Documento'},
+            { campo: form.numeroDocumentoEmpleado, nombre: 'Número de Documento'},
+            { campo: form.idPaisNacimiento, nombre: 'Pais de Nacimiento'},
             { campo: form.idTipoSexo, nombre: 'Tipo de Sexo'},
             { campo: form.idTipoEstadoCivil, nombre: 'Estado Civil'},
             { campo: form.fechaNacimiento, nombre: 'Fecha de Nacimiento'},
-            { campo: form.telefono, nombre: 'Telefono Particular'},
-            { campo: form.fechaIngreso, nombre: 'Fecha Ingreso Compañia'},
+            { campo: form.telefonoParticular, nombre: 'TelefonoParticular Particular'},
+            { campo: form.fechaIngresoCompania, nombre: 'Fecha Ingreso Compañia'},
             { campo: form.idTipoFormaPago, nombre: 'Forma de Pago'},
             { campo: form.idTipoPeriodoPago, nombre: 'Periodo de Pago'},
             { campo: form.idTipoBanco, nombre: 'Tipo de Banco'},
             { campo: form.idTipoCuenta, nombre: 'Tipo de Cuenta'},
-            { campo: form.numeroCuenta, nombre: 'Numero de Cuenta'},
+            { campo: form.numeroCuentaDatosPagoEmpleado, nombre: 'Numero de Cuenta'},
             { campo: form.idTipoRegimenPrevisional, name: 'Regimen Previsional'},
             { campo: form.idTipoFondoCotizacion, nombre: 'Fondo de Cotizacion'},
             { campo: form.idTipoAfc, name: 'Estado Afc'},
-            { campo: form.estadoAPV, nombre: 'Estado APV'},
+            { campo: form.idTipoEstadoApv, nombre: 'Estado APV'},
             { campo: form.idPlanPrevisional, nombre: 'Plan Previsional'},
             { campo: form.idEmpresa, nombre: 'Empresa'},
             { campo: form.idTipoCargo, nombre: 'Puesto/Cargo'},
-            { campo: form.idUsuario, nombre: 'Jefatura/Supervisor'},
+            { campo: form.idJefaturaSupervisor, nombre: 'Jefatura/Supervisor'},
             { campo: form.idComuna, nombre: 'Comuna'},
             { campo: form.idTipoRecinto, nombre: 'Recinto'},
             { campo: form.idTipoEstadoSindicato, nombre: 'Sindicato'},
@@ -70,11 +76,11 @@
             { campo: form.idTipoClasificacionIne, nombre: 'Clasificacion INE'},
             { campo: form.idLocacion, nombre: 'Locacion'},
             { campo: form.idTipoEstadoMutual, nombre: 'Mutual'},
-            { campo: form.centroCosto, nombre: 'Centro de Costo'}
+            { campo: form.codigoCentroCosto, nombre: 'Centro de Costo'}
         ];
 
-        if (form.idTipoDocumento === 1 && form.numeroDocumento) {
-            if (!validarRut(form.numeroDocumento)) {
+        if (form.idTipoDocumentoEmpleado === 1 && form.numeroDocumentoEmpleado) {
+            if (!validarRut(form.numeroDocumentoEmpleado)) {
                 Swal.fire({
                     icon: 'error',
                     title: 'RUT no válido',
@@ -113,7 +119,7 @@
             nombreArchivo: fileName.value 
         };
 
-       Swal.fire({
+        Swal.fire({
             text: "¿Deseas guardar la ficha?",
             icon: 'question',
             showCancelButton: true,
@@ -122,38 +128,35 @@
             confirmButtonColor: '#1E6181',
             cancelButtonColor: '#d33',
             width: '400px'
-        }).then((result) => {
+        }).then(async (result) => { 
             if (result.isConfirmed) {
-                const dataRaw = toRaw(form);
-                const dataToSend = { 
-                    ...dataRaw,
-                    nombreArchivo: fileName.value 
-                };
+                try {
+                    const dataRaw = toRaw(form);
+                    const dataToSend = { 
+                        ...dataRaw,
+                        nombreArchivo: fileName.value 
+                    };
 
-                // --- DEPURACIÓN EN CONSOLA ---
-                console.group("🚀 ENVÍO DE FICHA EMPLEADO");
-                console.log("Fecha/Hora:", new Date().toLocaleString());
-                console.log("Estructura de datos a enviar al Backend:");
-                
-                // console.table muestra la data de forma tabular muy legible
-                console.table(dataToSend); 
-                
-                // Opcional: ver el JSON puro por si necesitas copiarlo para Postman
-                console.log("JSON Payload:", JSON.stringify(dataToSend));
-                console.groupEnd();
+                    await crearEmpleado(dataToSend);
+                    Swal.fire({
+                        text: 'El empleado ha sido registrado con éxito.',
+                        icon: 'success',
+                        timer: 1500,
+                        width: '500px',
+                        showConfirmButton: false,
+                        willClose: () => {
+                            router.push('/gestion-personas');
+                        }
+                    });
 
-                // Mensaje de éxito con Timer y Barra de Progreso
-                Swal.fire({
-                    text: 'El empleado ha sido registrado con éxito.',
-                    icon: 'success',
-                    timer: 1500,
-                    timerProgressBar: true,
-                    width: '500px',
-                    showConfirmButton: false,
-                    willClose: () => {
-                        router.push('/gestion-personas');
-                    }
-                });
+                } catch (error) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error al guardar',
+                        text: error.message || 'Hubo un problema al conectar con el servidor.',
+                        confirmButtonColor: '#1E6181'
+                    });
+                }
             }
         });
     };
@@ -166,15 +169,15 @@
         }
     });
 
-    watch(() => form.numeroDocumento, (nuevoValor) => {
-        if (form.idTipoDocumento === 1 && nuevoValor) {
+    watch(() => form.numeroDocumentoEmpleado, (nuevoValor) => {
+        if (form.idTipoDocumentoEmpleado === 1 && nuevoValor) {
             try {
                 const soloNumeros = nuevoValor.replace(/[^0-9kK]/g, '');
                 
                 if (soloNumeros.length > 1) {
                     const rutFormateado = formatearRut(soloNumeros);
-                    if (form.numeroDocumento !== rutFormateado) {
-                        form.numeroDocumento = rutFormateado;
+                    if (form.numeroDocumentoEmpleado !== rutFormateado) {
+                        form.numeroDocumentoEmpleado = rutFormateado;
                     }
                 }
             } catch (error) {
@@ -204,20 +207,20 @@
                 <h6> Datos Empleado</h6>
                 <div class="form-row px-3">
                     <div class="col-sm-6 col-lg-3">
-                        <label class="small">Nombres <strong class="text-danger">*</strong></label>
-                        <input type="text" v-model="form.nombres" class="form-control form-control-sm" required>
+                        <label class="small">Nombre <strong class="text-danger">*</strong></label>
+                        <input type="text" v-model="form.nombreEmpleado" class="form-control form-control-sm" required>
                     </div>
                     <div class="col-sm-6 col-lg-3">
                         <label class="small">Primer Apellido <strong class="text-danger">*</strong></label>
-                        <input type="text" v-model="form.primerApellido" class="form-control form-control-sm" required>
+                        <input type="text" v-model="form.primerApellidoEmpleado" class="form-control form-control-sm" required>
                     </div>
                     <div class="col-sm-6 col-lg-3">
                         <label class="small">Segundo Apellido</label>
-                        <input type="text" v-model="form.segundoApellido" class="form-control form-control-sm">
+                        <input type="text" v-model="form.segundoApellidoEmpleado" class="form-control form-control-sm">
                     </div>
                     <div class="col-sm-6 col-lg-3">
                         <label class="small">Tipo de Documento <strong class="text-danger">*</strong></label>
-                        <select v-model="form.idTipoDocumento" class="form-control form-control-sm">
+                        <select v-model="form.idTipoDocumentoEmpleado" class="form-control form-control-sm">
                             <option value="">Seleccionar...</option>
                             <option v-for="item in tiposDocumento" :key="item.idTipoDocumento" :value="item.idTipoDocumento">
                                 {{ item.tipoDocumento }}
@@ -231,16 +234,16 @@
                         <label class="small">Numero de Documento <strong class="text-danger">*</strong></label>
                         <input 
                             type="text" 
-                            v-model="form.numeroDocumento" 
+                            v-model="form.numeroDocumentoEmpleado" 
                             class="form-control form-control-sm" 
-                            :placeholder="form.idTipoDocumento === 1 ? '12.345.678-9' : 'Ingrese número'" 
-                            :maxlength="form.idTipoDocumento === 1 ? 12 : 20"
+                            :placeholder="form.idTipoDocumentoEmpleado === 1 ? '12.345.678-9' : 'Ingrese número'" 
+                            :maxlength="form.idTipoDocumentoEmpleado === 1 ? 12 : 20"
                             required 
                         >
                     </div>
                     <div class="col-sm-6 col-lg-3">
                         <label class="small">Pais Nacimiento <strong class="text-danger">*</strong></label>
-                        <select v-model="form.idPais" class="form-control form-control-sm" required>
+                        <select v-model="form.idPaisNacimiento" class="form-control form-control-sm" required>
                             <option value="">Seleccionar...</option>
                             <option v-for="pais in listaPaises" :key="pais.idPais" :value="pais.idPais">
                                 {{ pais.nombrePais }}
@@ -274,15 +277,15 @@
                     </div>
                     <div class="col-sm-6 col-lg-3">
                         <label class="small">Teléfono Particular<strong class="text-danger">*</strong></label>
-                        <input type="number" v-model="form.telefono" class="form-control form-control-sm" required>
+                        <input type="number" v-model="form.telefonoParticular" class="form-control form-control-sm" required>
                     </div>
                     <div class="col-sm-6 col-lg-3">
                         <label class="small">Email Particular</label>
-                        <input type="email" v-model="form.email" class="form-control form-control-sm">
+                        <input type="email" v-model="form.emailParticular" class="form-control form-control-sm">
                     </div>
                     <div class="col-sm-6 col-lg-3">
                         <label class="small">Fecha Ingreso Compañía <strong class="text-danger">*</strong></label>
-                        <input type="date" v-model="form.fechaIngreso" class="form-control form-control-sm">
+                        <input type="date" v-model="form.fechaIngresoCompania" class="form-control form-control-sm">
                     </div>
                 </div>
 
@@ -329,7 +332,7 @@
                 <div class="form-row mt-2 px-3">
                     <div class="col-sm-6 col-lg-3">
                         <label class="small">Numero de Cuenta <strong class="text-danger">*</strong></label>
-                        <input type="text" v-model="form.numeroCuenta" class="form-control form-control-sm">
+                        <input type="text" v-model="form.numeroCuentaDatosPagoEmpleado" class="form-control form-control-sm">
                     </div>
                 </div>
 
@@ -368,11 +371,11 @@
                         <div class="form-group">
                             <div class="radio-group-container">
                                 <div class="custom-control custom-radio custom-control-inline">
-                                    <input type="radio" id="apvSI" name="apvGroup" :value="2" v-model="form.estadoAPV" class="custom-control-input">
+                                    <input type="radio" id="apvSI" name="apvGroup" :value="2" v-model="form.idTipoEstadoApv" class="custom-control-input">
                                     <label class="custom-control-label" for="apvSI">Si</label>
                                 </div>
                                 <div class="custom-control custom-radio custom-control-inline">
-                                    <input type="radio" id="apvNO" name="apvGroup" :value="1" v-model="form.estadoAPV" class="custom-control-input">
+                                    <input type="radio" id="apvNO" name="apvGroup" :value="1" v-model="form.idTipoEstadoApv" class="custom-control-input">
                                     <label class="custom-control-label" for="apvNO">No</label>
                                 </div>
                             </div>
@@ -404,7 +407,6 @@
                         </div>
                     </template>
                 </div>
-
                 <hr>
                 <h6>Datos Organizacion</h6>
                 <div class="form-row px-3">
@@ -428,7 +430,7 @@
                     </div>
                     <div class="col-sm-6 col-lg-3">
                         <label class="small">Jefatura/Supervisor <strong class="text-danger">*</strong></label>
-                        <select v-model="form.idUsuario" class="form-control form-control-sm">
+                        <select v-model="form.idJefaturaSupervisor" class="form-control form-control-sm">
                             <option value="">Seleccionar...</option>
                             <option v-for="jefe in listaJefaturas" :key="jefe.idUsuario" :value="jefe.idUsuario">
                                 {{ jefe.nombreUsuario }}
@@ -553,7 +555,7 @@
                 <div class="form-row px-3">
                     <div class="col-sm-6 col-lg-3">
                         <label class="small">Codigo Centro Costo <strong class="text-danger">*</strong></label>
-                        <select v-model="form.centroCosto" class="form-control form-control-sm" required>
+                        <select v-model="form.codigoCentroCosto" class="form-control form-control-sm" required>
                             <option value="">Seleccionar...</option>
                             <option value="300">300</option>
                         </select>

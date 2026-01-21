@@ -11,24 +11,43 @@ const props = defineProps({
   fileName: { type: String, default: 'Reporte_OXXEAN' }
 });
 
-const filterText = ref('');
+const filterText = ref(''); 
+const columnFilters = ref({});
 const currentPage = ref(1);
 const itemsPerPage = 10;
-const maxVisiblePages = 5; // Cantidad de números a mostrar en el paginador
+const maxVisiblePages = 5;
 
-// Resetear a la página 1 cuando se busca algo
-watch(filterText, () => currentPage.value = 1);
+// Inicializar filtros de columna
+watch(() => props.columns, (newCols) => {
+  newCols.forEach(col => {
+    if (columnFilters.value[col.key] === undefined) {
+      columnFilters.value[col.key] = '';
+    }
+  });
+}, { immediate: true });
 
-// Lógica de filtrado por texto
+watch([filterText, columnFilters], () => {
+  currentPage.value = 1;
+}, { deep: true });
+
 const filteredData = computed(() => {
-  if (!filterText.value) return props.data;
   return props.data.filter(item => {
-    const value = item[props.filterKey] || '';
-    return value.toString().toLowerCase().includes(filterText.value.toLowerCase());
+    // Filtro Global
+    const globalMatch = !filterText.value || 
+      (item[props.filterKey] || '').toString().toLowerCase().includes(filterText.value.toLowerCase());
+
+    // Filtro por Columna
+    const columnMatch = Object.keys(columnFilters.value).every(key => {
+      const searchTerm = columnFilters.value[key] || '';
+      if (!searchTerm) return true;
+      const cellValue = (item[key] || '').toString().toLowerCase();
+      return cellValue.includes(searchTerm.toLowerCase());
+    });
+
+    return globalMatch && columnMatch;
   });
 });
 
-// Lógica de Paginación
 const totalPages = computed(() => Math.ceil(filteredData.value.length / itemsPerPage) || 1);
 
 const paginatedData = computed(() => {
@@ -36,30 +55,27 @@ const paginatedData = computed(() => {
   return filteredData.value.slice(start, start + itemsPerPage);
 });
 
-// Generar el rango de números visibles (ej: 1, 2, 3, 4, 5)
 const displayedPages = computed(() => {
   const pages = [];
   let startPage = Math.max(currentPage.value - Math.floor(maxVisiblePages / 2), 1);
   let endPage = startPage + maxVisiblePages - 1;
-
   if (endPage > totalPages.value) {
     endPage = totalPages.value;
     startPage = Math.max(endPage - maxVisiblePages + 1, 1);
   }
-
-  for (let i = startPage; i <= endPage; i++) {
-    pages.push(i);
-  }
+  for (let i = startPage; i <= endPage; i++) pages.push(i);
   return pages;
 });
 
 const setPage = (page) => {
-  if (page >= 1 && page <= totalPages.value) {
-    currentPage.value = page;
-  }
+  if (page >= 1 && page <= totalPages.value) currentPage.value = page;
 };
 
-// Exportación a Excel
+const clearFilters = () => {
+  filterText.value = '';
+  Object.keys(columnFilters.value).forEach(key => columnFilters.value[key] = '');
+};
+
 const exportExcel = () => {
   const headers = props.columns.map(col => col.label);
   const dataRows = filteredData.value.map(item => {
@@ -68,32 +84,28 @@ const exportExcel = () => {
 
   const worksheet = XLSX.utils.aoa_to_sheet([headers, ...dataRows]);
   
-  // Estilos para el encabezado del Excel
+  // Diseño de Excel (Oxxean Style)
   const range = XLSX.utils.decode_range(worksheet['!ref']);
   for (let C = range.s.c; C <= range.e.c; ++C) {
     const address = XLSX.utils.encode_col(C) + "1"; 
     if (!worksheet[address]) continue;
-    
     worksheet[address].s = {
       fill: { fgColor: { rgb: "1E6181" } },
       font: { name: 'Arial', sz: 11, bold: true, color: { rgb: "FFFFFF" } },
       alignment: { vertical: "center", horizontal: "center" }
     };
   }
-
   worksheet['!cols'] = props.columns.map(() => ({ wch: 22 }));
 
   const workbook = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(workbook, worksheet, "Datos");
   XLSX.writeFile(workbook, `${props.fileName}.xlsx`);
 };
-
-const printTable = () => window.print();
 </script>
 
 <template>
   <div class="datatable-container">
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 no-print gap-2">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
       <div class="search-box">
         <div class="input-group">
           <div class="input-group-prepend">
@@ -111,11 +123,11 @@ const printTable = () => window.print();
       </div>
       
       <div class="export-tools">
-        <button @click="exportExcel" class="btn btn-outline-success btn-sm mr-2 shadow-sm btn-size-oxxean" :disabled="loading">
-          <i class="fas fa-file-excel mr-1"></i> Excel
+        <button @click="clearFilters" class="btn btn-outline-danger btn-sm mr-2 shadow-sm" :disabled="loading">
+          <i class="fas fa-filter-circle-xmark"></i> Limpiar Filtros
         </button>
-        <button @click="printTable" class="btn btn-outline-secondary btn-sm shadow-sm btn-size-oxxean" :disabled="loading">
-          <i class="fas fa-print mr-1"></i> Imprimir
+        <button @click="exportExcel" class="btn btn-outline-success btn-sm btn-size-oxxean" :disabled="loading">
+          <i class="fas fa-file-excel mr-1"></i> Exportar
         </button>
       </div>
     </div>
@@ -129,39 +141,41 @@ const printTable = () => window.print();
                 v-for="col in columns" 
                 :key="col.key" 
                 :style="{ textAlign: col.align || 'left', width: col.width || 'auto' }" 
-                class="py-2"
+                class="header-filter-cell"
               >
-                {{ col.label }}
+                <input 
+                  type="text" 
+                  v-model="columnFilters[col.key]"
+                  class="form-control form-control-sm column-header-input"
+                  :placeholder="col.label"
+                />
               </th>
-              <th v-if="$slots.actions" class="text-right py-2 no-print" style="width: 120px;">Acciones</th>
+              <th v-if="$slots.actions" class="text-right align-middle" style="width: 120px;">
+                <span class="px-2 font-weight-bold" style="font-size: 0.75rem; text-transform: uppercase;">Acciones</span>
+              </th>
             </tr>
           </thead>
+
           <tbody>
             <tr v-if="loading">
-              <td :colspan="columns.length + ($slots.actions ? 1 : 0)" class="status-cell">
-                <div class="status-wrapper">
-                  <div class="spinner-border" style="width: 35px; height: 35px; color: #1E6181; border-width: 4px;"></div>
-                  <small class="mt-2 font-weight-bold text-muted">Cargando datos...</small>
-                </div>
+              <td :colspan="columns.length + ($slots.actions ? 1 : 0)" class="status-cell text-center">
+                <div class="spinner-border text-primary" role="status"></div>
+                <div class="mt-2 text-muted font-weight-bold">Cargando datos...</div>
               </td>
             </tr>
-
             <tr v-else-if="filteredData.length === 0">
-              <td :colspan="columns.length + ($slots.actions ? 1 : 0)" class="status-cell">
-                <div class="status-wrapper text-muted">
-                  <i class="fas fa-folder-open fa-3x mb-2 opacity-50"></i>
-                  <span class="font-weight-bold">No se encontraron resultados</span>
-                </div>
+              <td :colspan="columns.length + ($slots.actions ? 1 : 0)" class="status-cell text-center text-muted">
+                <i class="fas fa-search fa-2x mb-2 d-block opacity-50"></i>
+                No se encontraron resultados
               </td>
             </tr>
-
             <tr v-else v-for="(item, index) in paginatedData" :key="index">
               <td v-for="col in columns" :key="col.key" :style="{ textAlign: col.align || 'left' }">
                 <slot :name="'cell-' + col.key" :item="item">
                   <span class="text-truncate d-block">{{ item[col.key] }}</span>
                 </slot>
               </td>
-              <td v-if="$slots.actions" class="text-right no-print">
+              <td v-if="$slots.actions" class="text-right">
                 <slot name="actions" :item="item"></slot>
               </td>
             </tr>
@@ -170,39 +184,18 @@ const printTable = () => window.print();
       </div>
     </div>
 
-    <div class="d-flex justify-content-between align-items-center mt-3 no-print" v-if="!loading && filteredData.length > 0">
-      <small class="text-muted font-italic">
-        Mostrando {{ paginatedData.length }} de {{ filteredData.length }} registros
-      </small>
-      
-      <nav aria-label="Navegación de tabla">
+    <div class="d-flex justify-content-between align-items-center mt-3" v-if="!loading && filteredData.length > 0">
+      <small class="text-muted">Mostrando {{ paginatedData.length }} de {{ filteredData.length }} registros</small>
+      <nav>
         <ul class="pagination pagination-sm mb-0">
           <li class="page-item" :class="{ disabled: currentPage === 1 }">
-            <button class="page-link shadow-none" @click="setPage(1)" title="Primero">
-              <i class="fas fa-angle-double-left"></i>
-            </button>
+            <button class="page-link" @click="setPage(currentPage - 1)"><i class="fas fa-angle-left"></i></button>
           </li>
-
-          <li class="page-item" :class="{ disabled: currentPage === 1 }">
-            <button class="page-link shadow-none" @click="setPage(currentPage - 1)">
-              <i class="fas fa-angle-left"></i>
-            </button>
-          </li>
-
           <li v-for="page in displayedPages" :key="page" class="page-item" :class="{ active: currentPage === page }">
-            <button class="page-link shadow-none" @click="setPage(page)">{{ page }}</button>
+            <button class="page-link" @click="setPage(page)">{{ page }}</button>
           </li>
-
           <li class="page-item" :class="{ disabled: currentPage === totalPages }">
-            <button class="page-link shadow-none" @click="setPage(currentPage + 1)">
-              <i class="fas fa-angle-right"></i>
-            </button>
-          </li>
-
-          <li class="page-item" :class="{ disabled: currentPage === totalPages }">
-            <button class="page-link shadow-none" @click="setPage(totalPages)" title="Último">
-              <i class="fas fa-angle-double-right"></i>
-            </button>
+            <button class="page-link" @click="setPage(currentPage + 1)"><i class="fas fa-angle-right"></i></button>
           </li>
         </ul>
       </nav>
@@ -211,86 +204,29 @@ const printTable = () => window.print();
 </template>
 
 <style scoped>
-.table td {
-  padding: 8px 6px;
-  vertical-align: middle;
-}
-.fixed-layout {
-  table-layout: fixed;
-  width: 100%;
-}
+.table td { padding: 12px 8px; vertical-align: middle; }
+.fixed-layout { table-layout: fixed; width: 100%; }
+.table-wrapper { background: white; border-radius: 8px; overflow: hidden; border: 1px solid #eef2f5; }
+.bg-oxxean-primary { background-color: #1E6181 !important; }
 
-.table-wrapper {
-  background: white;
-  border-radius: 7px;
-  overflow: hidden;
+/* Estilo Header e Inputs */
+.header-filter-cell { padding: 4px !important; }
+.column-header-input {
+  background-color: rgba(255, 255, 255, 0.12);
+  border: 1px solid transparent;
+  color: white;
+  font-weight: 700;
+  font-size: 0.8rem;
+  height: 32px;
+  text-align: inherit;
 }
+.column-header-input::placeholder { color: rgba(255, 255, 255, 0.9); text-transform: uppercase; }
+.column-header-input:focus { background-color: white; color: #1E6181; border-color: white; box-shadow: none; }
 
-.status-cell {
-  padding: 0 !important;
-  height: 350px;
-  vertical-align: middle;
-}
+/* Paginación */
+.page-link { color: #1E6181; border-radius: 4px !important; margin: 0 2px; }
+.page-item.active .page-link { background-color: #1E6181 !important; border-color: #1E6181 !important; }
 
-.status-wrapper {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-}
-
-.bg-oxxean-primary {
-  background-color: #1E6181 !important;
-}
-
-.search-box {
-  min-width: 280px;
-}
-
-/* Estilos Paginador */
-.page-link {
-  color: #1E6181;
-  cursor: pointer;
-  min-width: 25px;
-  text-align: center;
-  border: 1px solid #dee2e6;
-  margin: 0 2px;
-  border-radius: 4px !important;
-  transition: all 0.2s;
-}
-
-.page-item.active .page-link {
-  background-color: #1E6181 !important;
-  border-color: #1E6181 !important;
-  color: white !important;
-  font-weight: bold;
-}
-
-.page-item.disabled .page-link {
-  color: #c0c0c0;
-  pointer-events: none;
-  background-color: #f8f9fa;
-}
-
-.page-link:hover:not(.disabled) {
-  background-color: #e9ecef;
-  color: #15465d;
-}
-
-.text-truncate {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-@media print {
-  .no-print {
-    display: none !important;
-  }
-  .table-wrapper {
-    box-shadow: none !important;
-    border: 1px solid #eee !important;
-  }
-}
+.status-cell { height: 300px; padding-top: 100px !important; }
+.text-truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>

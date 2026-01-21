@@ -1,3 +1,41 @@
+<script setup>
+  import { reactive, ref } from 'vue';
+  import { useRouter } from 'vue-router';
+  import { login } from '../api/usersApi';
+  import { useUsuarioStore } from '@/stores/usuarioStore';
+
+  const router = useRouter();
+  const usuarioStore = useUsuarioStore();
+  const loading = ref(false);
+  const errorMessage = ref('');
+
+  const form = reactive({
+    nombreUsuario: '',
+    passwordUsuario: ''
+  });
+
+  const handleLogin = async () => {
+    loading.value = true;
+    errorMessage.value = '';
+    try {
+      const data = await login(form.nombreUsuario, form.passwordUsuario);
+      
+      if (data.access_token && data.user) {
+        usuarioStore.setUsuarioSesion(data.user, data.access_token);
+        localStorage.setItem('idTipoRolUsuario', String(data.user.rol.idTipoRolUsuario));
+
+        await router.push('/inicio');
+      } else {
+        errorMessage.value = 'Respuesta de servidor incompleta.';
+      }
+    } catch (error) {
+      errorMessage.value = error.message;
+    } finally {
+      loading.value = false;
+    }
+  };
+</script>
+
 <template>
   <div class="login-wrapper">
     <div class="container">
@@ -45,44 +83,6 @@
     </div>
   </div>
 </template>
-
-<script setup>
-import { reactive, ref } from 'vue';
-import { useRouter } from 'vue-router';
-import { login } from '../api/usersApi';
-
-const router = useRouter();
-const loading = ref(false);
-const errorMessage = ref('');
-
-const form = reactive({
-  nombreUsuario: '',
-  passwordUsuario: ''
-});
-
-const handleLogin = async () => {
-  loading.value = true;
-  errorMessage.value = '';
-  try {
-    const data = await login(form.nombreUsuario, form.passwordUsuario);
-    const token = data.access_token;
-    const roleId = data.user?.rol?.idTipoRolUsuario;
-
-    if (token && roleId !== undefined) {
-      localStorage.clear();
-      localStorage.setItem('token', token);
-      localStorage.setItem('idTipoRolUsuario', String(roleId));
-      await router.push('/inicio');
-    } else {
-      errorMessage.value = 'No se recibió un rol válido del servidor.';
-    }
-  } catch (error) {
-    errorMessage.value = error.message;
-  } finally {
-    loading.value = false;
-  }
-};
-</script>
 
 <style scoped>
 .login-wrapper {

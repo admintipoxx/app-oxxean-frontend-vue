@@ -144,3 +144,16 @@ input[type="file"] {
 .btn-upload:hover {
   background-color: #e2e6ea;
 }
+
+
+.swal2-confirm.btn-oxxean {
+  background-color: #1E6181 !important;
+  border-color: #1E6181 !important;
+  color: white !important;
+}
+
+.swal2-cancel.btn-danger-custom {
+  background-color: #d33 !important;
+  border-color: #d33 !important;
+  color: white !important;
+}
