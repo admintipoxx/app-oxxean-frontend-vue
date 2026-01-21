@@ -39,12 +39,6 @@
                 <span v-if="!isCollapsed" class="link-text">Ajustes</span>
             </router-link>
         </nav>
-        <div class="logout-section p-1">
-            <button @click="handleLogout" class="btn-logout rounded" title="Cerrar Sesión">
-                <span class="icon"><i class="fas fa-sign-out-alt"></i></span>
-                <span v-if="!isCollapsed" class="link-text">Cerrar Sesión</span>
-            </button>
-        </div>
     </div>
 </template>
 
