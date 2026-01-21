@@ -4,6 +4,7 @@
   import BancoConfiguracion from '@/components/Configuraciones/Bancos/BancoConfiguracion.vue';
   import RolesConfiguracion from '@/components/Configuraciones/Roles/RolesConfiguracion.vue';
   import UsuariosConfiguracion from '@/components/Configuraciones/Usuarios/UsuariosConfiguracion.vue';
+  import TarifarioConfiguracion from '@/components/Configuraciones/Tarifario/TarifarioConfiguracion.vue';
 </script>
 
 <template>
@@ -36,6 +37,11 @@
               <i class="fa-solid fa-building mr-2"></i>Organización
             </button>
           </li>
+          <li class="nav-item ml-2">
+            <button class="shadow nav-link btn-size-oxxean-lg" id="pills-tarifario-tab" data-toggle="pill" data-target="#pills-tarifario">
+              <i class="fa-solid fa-coins mr-2"></i>Tarifario
+            </button>
+          </li>
         </ul>
       </div>
     </div>
@@ -58,6 +64,9 @@
           </div>
           <div class="tab-pane fade" id="pills-organizacion" role="tabpanel">
             <OrganizacionConfiguracion />
+          </div>
+           <div class="tab-pane fade" id="pills-tarifario" role="tabpanel">
+            <TarifarioConfiguracion />
           </div>
         </div>
       </div>
