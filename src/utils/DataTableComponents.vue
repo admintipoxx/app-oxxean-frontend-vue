@@ -204,12 +204,11 @@ const exportExcel = () => {
 </template>
 
 <style scoped>
-.table td { padding: 12px 8px; vertical-align: middle; }
+.table td {padding: 8px; vertical-align: middle; }
 .fixed-layout { table-layout: fixed; width: 100%; }
 .table-wrapper { background: white; border-radius: 8px; overflow: hidden; border: 1px solid #eef2f5; }
 .bg-oxxean-primary { background-color: #1E6181 !important; }
 
-/* Estilo Header e Inputs */
 .header-filter-cell { padding: 4px !important; }
 .column-header-input {
   background-color: rgba(255, 255, 255, 0.12);
@@ -223,7 +222,6 @@ const exportExcel = () => {
 .column-header-input::placeholder { color: rgba(255, 255, 255, 0.9); text-transform: uppercase; }
 .column-header-input:focus { background-color: white; color: #1E6181; border-color: white; box-shadow: none; }
 
-/* Paginación */
 .page-link { color: #1E6181; border-radius: 4px !important; margin: 0 2px; }
 .page-item.active .page-link { background-color: #1E6181 !important; border-color: #1E6181 !important; }
 

@@ -1,210 +1,171 @@
 <script setup>
-    import { ref, reactive, onMounted, watch, toRaw } from 'vue';
-    import { useSelectsEmpleadoEventual } from '@/composables/useSelectsEmpleadoEventual';
-    import Swal from 'sweetalert2';
-    import { validarRut, formatearRut } from '@/utils/validateRut';
-    import { crearEmpleado } from '@/api/empleadoApi';
-    import { useUsuarioStore } from '@/stores/usuarioStore';
-    import { useRouter } from 'vue-router';
+import { ref, reactive, onMounted, toRaw } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import Swal from 'sweetalert2';
+import { useSelectsEmpleadoEventual } from '@/composables/useSelectsEmpleadoEventual';
+import { obtenerEmpleadoPorId, actualizarEmpleado } from '@/api/empleadoApi'; 
+import { useUsuarioStore } from '@/stores/usuarioStore';
 
-    const usuarioStore = useUsuarioStore();
-    const router = useRouter();
+const route = useRoute();
+const router = useRouter();
+const usuarioStore = useUsuarioStore();
 
-    const { 
-        tiposDocumento, listaPaises, listaSexos, listaEstadosCiviles,
-        listaFormasPago, listaPeriodosPago, listaBancos, listaTiposCuenta,
-        listaRegimenes, listaFondoCotizacion, listaPlanesPrevisionales,
-        listaEmpresas, listaCargos, listaJefaturas, listaComunas,
-        listaTiposContrato, listaTiposJornada, listaTipoRegimenesHorarios,
-        listaTiposLabor, listaClasificacionIne, listaLocaciones, listaTipoRecintos, listaTiposAfc,
-        cargarCatalogosFormulario 
-    } = useSelectsEmpleadoEventual();
+const { 
+    tiposDocumento, listaPaises, listaSexos, listaEstadosCiviles,
+    listaFormasPago, listaPeriodosPago, listaBancos, listaTiposCuenta,
+    listaRegimenes, listaFondoCotizacion, listaPlanesPrevisionales,
+    listaEmpresas, listaCargos, listaJefaturas, listaComunas,
+    listaTiposContrato, listaTiposJornada, listaTipoRegimenesHorarios,
+    listaTiposLabor, listaClasificacionIne, listaLocaciones, listaTipoRecintos, listaTiposAfc,
+    cargarCatalogosFormulario 
+} = useSelectsEmpleadoEventual();
 
-    const currentStep = ref(1);
-    const fileName = ref('');
+const loading = ref(true);
+const isSaving = ref(false);
+const currentStep = ref(1); 
+const idEmpleado = route.params.idEmpleado;
 
-    const form = reactive({
-        idUsuario: usuarioStore.idUsuario, nombreEmpleado: '', primerApellidoEmpleado: '', segundoApellidoEmpleado: '', idTipoDocumentoEmpleado: '', numeroDocumentoEmpleado: '', idPaisNacimiento: '', idTipoSexo: '', idTipoEstadoCivil: '',
-        fechaNacimiento: '', telefonoParticular: '', emailParticular: '', fechaIngresoCompania: '',
-        idTipoFormaPago: '', idTipoPeriodoPago: 2, idTipoBanco: '', idTipoCuenta: '', numeroCuentaDatosPagoEmpleado: '',
-        idTipoRegimenPrevisional: '', idTipoFondoCotizacion: '', idPlanPrevisional: '', idTipoAfc: '', planIsapreUf: 0, planIsaprePesos: 0, planIsaprePorcentual: 0,
-        idTipoEstadoApv: 1,
-        idEmpresa: '', idTipoCargo: '', idJefaturaSupervisor: '', idComuna: '', idTipoRecinto: '', 
-        idTipoEstadoSindicato: 1, 
-        idTipoContrato: 2, idTipoJornada: '', idTipoRegimenHorario: '', idTipoLabor: '', idTipoClasificacionIne: 1, idLocacion: '', 
-        idTipoEstadoMutual: 1, 
-        codigoCentroCosto: ''
-    });
+const form = reactive({
+    idUsuario: usuarioStore.idUsuario,
+    nombreEmpleado: '', primerApellidoEmpleado: '', segundoApellidoEmpleado: '', idTipoDocumentoEmpleado: '', numeroDocumentoEmpleado: '',
+    idPaisNacimiento: '', idTipoSexo: '', idTipoEstadoCivil: '', fechaNacimiento: '', telefonoParticular: '', emailParticular: '',
+    fechaIngresoCompania: '', idTipoFormaPago: '', idTipoPeriodoPago: 2, idTipoBanco: '', idTipoCuenta: '', numeroCuentaDatosPagoEmpleado: '',
+    idTipoRegimenPrevisional: '', idTipoFondoCotizacion: '', idPlanPrevisional: '', idTipoAfc: '',
+    planIsapreUf: 0, planIsaprePesos: 0, planIsaprePorcentual: 0, idTipoEstadoApv: 1,
+    idEmpresa: '', idTipoCargo: '', idJefaturaSupervisor: '', idComuna: '', idTipoRecinto: '',
+    idTipoEstadoSindicato: 1, idTipoContrato: 2, idTipoJornada: '', idTipoRegimenHorario: '',
+    idTipoLabor: '', idTipoClasificacionIne: 1, idLocacion: '', idTipoEstadoMutual: 1, codigoCentroCosto: ''
+});
 
-    const handleFile = (event) => {
-        const file = event.target.files[0];
-        fileName.value = file ? file.name : '';
-    };
+const cargarDatosEmpleado = async () => {
+    try {
+        loading.value = true;
+        const data = await obtenerEmpleadoPorId(idEmpleado);
+        
+        if (data.fechaNacimiento) { data.fechaNacimiento = data.fechaNacimiento.split('T')[0]; }
+        if (data.fechaIngresoCompania) { data.fechaIngresoCompania = data.fechaIngresoCompania.split('T')[0]; }
 
-    const handleSubmit = () => {
-        const camposObligatorios = [
-            { campo: form.nombreEmpleado, nombre: 'Nombre Empleado'},
-            { campo: form.primerApellidoEmpleado, nombre: 'Primer Apellido'},
-            { campo: form.idTipoDocumentoEmpleado, nombre: 'Tipo de Documento'},
-            { campo: form.numeroDocumentoEmpleado, nombre: 'Número de Documento'},
-            { campo: form.idPaisNacimiento, nombre: 'Pais de Nacimiento'},
-            { campo: form.idTipoSexo, nombre: 'Tipo de Sexo'},
-            { campo: form.idTipoEstadoCivil, nombre: 'Estado Civil'},
-            { campo: form.fechaNacimiento, nombre: 'Fecha de Nacimiento'},
-            { campo: form.telefonoParticular, nombre: 'TelefonoParticular Particular'},
-            { campo: form.fechaIngresoCompania, nombre: 'Fecha Ingreso Compañia'},
-            { campo: form.idTipoFormaPago, nombre: 'Forma de Pago'},
-            { campo: form.idTipoPeriodoPago, nombre: 'Periodo de Pago'},
-            { campo: form.idTipoBanco, nombre: 'Tipo de Banco'},
-            { campo: form.idTipoCuenta, nombre: 'Tipo de Cuenta'},
-            { campo: form.numeroCuentaDatosPagoEmpleado, nombre: 'Numero de Cuenta'},
-            { campo: form.idTipoRegimenPrevisional, name: 'Regimen Previsional'},
-            { campo: form.idTipoFondoCotizacion, nombre: 'Fondo de Cotizacion'},
-            { campo: form.idTipoAfc, name: 'Estado Afc'},
-            { campo: form.idTipoEstadoApv, nombre: 'Estado APV'},
-            { campo: form.idPlanPrevisional, nombre: 'Plan Previsional'},
-            { campo: form.idEmpresa, nombre: 'Empresa'},
-            { campo: form.idTipoCargo, nombre: 'Puesto/Cargo'},
-            { campo: form.idJefaturaSupervisor, nombre: 'Jefatura/Supervisor'},
-            { campo: form.idComuna, nombre: 'Comuna'},
-            { campo: form.idTipoRecinto, nombre: 'Recinto'},
-            { campo: form.idTipoEstadoSindicato, nombre: 'Sindicato'},
-            { campo: form.idTipoContrato, nombre: 'Tipo Contrato'},
-            { campo: form.idTipoJornada, nombre: 'Tipo Jornada'},
-            { campo: form.idTipoRegimenHorario, nombre: 'Regimen Horario'},
-            { campo: form.idTipoLabor, nombre: 'Tipo Labor'},
-            { campo: form.idTipoClasificacionIne, nombre: 'Clasificacion INE'},
-            { campo: form.idLocacion, nombre: 'Locacion'},
-            { campo: form.idTipoEstadoMutual, nombre: 'Mutual'},
-            { campo: form.codigoCentroCosto, nombre: 'Centro de Costo'}
-        ];
-
-        if (form.idTipoDocumentoEmpleado === 1 && form.numeroDocumentoEmpleado) {
-            if (!validarRut(form.numeroDocumentoEmpleado)) {
-                Swal.fire({
-                    icon: 'error',
-                    title: 'RUT no válido',
-                    text: 'El número de documento ingresado no es un RUT real (error de dígito verificador).',
-                    confirmButtonColor: '#1E6181',
-                    width: '400px'
-                });
-                return; 
-            }
+        Object.assign(form, data);
+        if (data.datosPagoEmpleado) {
+            const pago = data.datosPagoEmpleado;
+            form.idTipoFormaPago = pago.idTipoFormaPago;
+            form.idTipoPeriodoPago = pago.idTipoPeriodoPago;
+            form.idTipoBanco = pago.idTipoBanco;
+            form.idTipoCuenta = pago.idTipoCuenta;
+            form.numeroCuentaDatosPagoEmpleado = pago.numeroCuentaDatosPagoEmpleado;
         }
 
-        const faltantes = camposObligatorios.filter(item => !item.campo || item.campo === '');
-
-        if (faltantes.length > 0) {
-            const listaHtml = `
-                <div style="text-align: left; margin-left: 20px;">
-                    <p>Por favor completa los siguientes campos:</p>
-                    <ul>
-                        ${faltantes.map(f => `<li>${f.nombre}</li>`).join('')}
-                    </ul>
-                </div>
-            `;
-            Swal.fire({
-                icon: 'error',
-                title: 'Campos incompletos',
-                html: listaHtml, 
-                confirmButtonColor: '#1E6181',
-                confirmButtonText: 'Entendido',
-                width:'400px'
-            });
-            return;
+        if (data.informacionPrevisionalEmpleado) {
+            const prev = data.informacionPrevisionalEmpleado;
+            form.idTipoRegimenPrevisional = prev.idTipoRegimenPrevisional;
+            form.idTipoFondoCotizacion = prev.idTipoFondoCotizacion;
+            form.idTipoAfc = prev.idTipoAfc;
+            form.idTipoEstadoApv = prev.idTipoEstadoApv;
+            form.idPlanPrevisional = prev.idPlanPrevisional;
         }
 
+        if (data.datosOrganizacionEmpleado) {
+            const org = data.datosOrganizacionEmpleado;
+            form.idEmpresa = org.idEmpresa;
+            form.idTipoCargo = org.idTipoCargo;
+            form.idJefaturaSupervisor = org.idJefaturaSupervisor;
+            form.idComuna = org.idComuna;
+            form.idTipoRecinto = org.idTipoRecinto;
+            form.idTipoEstadoSindicato = org.idTipoEstadoSindicato;
+        }
+
+        if (data.informacionLaboralEmpleado) {
+            const lab = data.informacionLaboralEmpleado;
+            form.idTipoContrato = lab.idTipoContrato;
+            form.idTipoJornada = lab.idTipoJornada;
+            form.idTipoRegimenHorario = lab.idTipoRegimenHorario;
+            form.idTipoLabor = lab.idTipoLabor;
+            form.idTipoClasificacionIne = lab.idTipoClasificacionIne;
+            form.idLocacion = lab.idLocacion;
+            form.idTipoEstadoMutual = lab.idTipoEstadoMutual;
+        }
+    } catch (error) {
+        console.error("Error al mapear data:", error);
+        Swal.fire('Error', 'No se pudo procesar la información del empleado', 'error');
+    } finally {
+        loading.value = false;
+    }
+};
+const handleUpdate = async () => {
+    isSaving.value = true;
+    try {
+        const rawData = toRaw(form);
+        if (isNaN(usuarioStore.idUsuario)) { throw new Error("No se pudo obtener un ID de usuario válido de la sesión.");}
         const dataToSend = { 
-            ...toRaw(form),
-            nombreArchivo: fileName.value 
+            ...rawData,
+            idUsuario: Number(usuarioStore.idUsuario)
         };
 
-        Swal.fire({
-            text: "¿Deseas guardar la ficha?",
-            icon: 'question',
-            showCancelButton: true,
-            confirmButtonText: 'Sí, guardar',
-            cancelButtonText: 'Cancelar',
-            confirmButtonColor: '#1E6181',
-            cancelButtonColor: '#d33',
-            width: '400px'
-        }).then(async (result) => { 
-            if (result.isConfirmed) {
-                try {
-                    const dataRaw = toRaw(form);
-                    const dataToSend = { 
-                        ...dataRaw,
-                        nombreArchivo: fileName.value 
-                    };
+        const camposRechazados = [
+            'idEmpleado',
+            'status',
+            'idTipoEstadoEmpleado',
+            'creadoPor',
+            'fechaCreacion',
+            'datosPagoEmpleado',
+            'informacionPrevisionalEmpleado',
+            'datosOrganizacionEmpleado',
+            'informacionLaboralEmpleado',
+            'numeroDocumentoEmpleado',
+            'modificadoPor',
+            'fechaModificado'
+        ];
+        camposRechazados.forEach(key => delete dataToSend[key]);
 
-                    await crearEmpleado(dataToSend);
-                    Swal.fire({
-                        text: 'El empleado ha sido registrado con éxito.',
-                        icon: 'success',
-                        timer: 1500,
-                        width: '500px',
-                        showConfirmButton: false,
-                        willClose: () => {
-                            router.push('/gestion-personas');
-                        }
-                    });
-
-                } catch (error) {
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Error al guardar',
-                        text: error.message || 'Hubo un problema al conectar con el servidor.',
-                        confirmButtonColor: '#1E6181'
-                    });
+        Object.keys(dataToSend).forEach(key => {
+            if (key.startsWith('id') || key.startsWith('plan') || key.startsWith('numero') || key === 'telefonoParticular') {
+                if (dataToSend[key] !== null && dataToSend[key] !== '') {
+                    dataToSend[key] = Number(dataToSend[key]);
                 }
             }
         });
-    };
 
-    watch(() => form.idPlanPrevisional, (nuevoValor) => {
-        if (nuevoValor !== 2) {
-            form.planIsapreUf = 0;
-            form.planIsaprePesos = 0;
-            form.planIsaprePorcentual = 0;
-        }
-    });
+        await actualizarEmpleado(idEmpleado, dataToSend);
+        await Swal.fire({
+            icon: 'success',
+            text: 'La ficha ha sido actualizada correctamente.',
+            confirmButtonColor: '#1E6181'
+        });
 
-    watch(() => form.numeroDocumentoEmpleado, (nuevoValor) => {
-        if (form.idTipoDocumentoEmpleado === 1 && nuevoValor) {
-            try {
-                const soloNumeros = nuevoValor.replace(/[^0-9kK]/g, '');
-                
-                if (soloNumeros.length > 1) {
-                    const rutFormateado = formatearRut(soloNumeros);
-                    if (form.numeroDocumentoEmpleado !== rutFormateado) {
-                        form.numeroDocumentoEmpleado = rutFormateado;
-                    }
-                }
-            } catch (error) {
-                console.warn("Error al formatear RUT:", error);
-            }
-        }
-    });
-    
+        router.push('/gestion-personas');
 
-    onMounted(() => {
-        cargarCatalogosFormulario();
-    });
+    } catch (error) {
+        console.error("Error 400 detallado:", error.response?.data);
+        const msgs = error.response?.data?.message;
+        
+        Swal.fire({
+            icon: 'error',
+            title: 'Error de Validación',
+            text: Array.isArray(msgs) ? msgs.join(' | ') : 'Consulte la consola para más detalles.'
+        });
+    } finally {
+        isSaving.value = false;
+    }
+};
+
+onMounted(async () => {
+    await cargarCatalogosFormulario(); 
+    await cargarDatosEmpleado();     
+});
 </script>
 <template>
 <div class="container-fluid pt-2 p-2 mb-2">
     <div class="bg-white shadow p-2 rounded-lg">
         <div class="d-flex align-items-center justify-content-center position-relative" style="min-height: 40px;">
             <router-link v-if="currentStep === 1" to="/gestion-personas" class="btn btn-outline-secondary position-absolute btn-size-oxxean btn-sm" style="left: 0;">
-                <i class="fa-solid fa-circle-arrow-left mr-1"></i> Volver
+              <i class="fa-solid fa-circle-arrow-left mr-1"></i> Volver
             </router-link>
-            <h5 class="text-oxxean-primary font-weight-bold mb-0"> <i class="fa-solid fa-file-contract text-oxxean-primary"></i> Nueva Ficha</h5>
+            <h5 class="text-oxxean-primary font-weight-bold mb-0"> <i class="fa-solid fa-file-contract text-oxxean-primary"></i> Actualizar Ficha</h5>
         </div>
         <hr class="mt-1">
-
         <div class="step-content">
-            <div v-if="currentStep === 1" class="animate-fade-in">
-                <h6> Datos Empleado</h6>
+            <div class="animate-fade-in">
+                <h6> Datos Colaborador</h6>
                 <div class="form-row px-3">
                     <div class="col-sm-6 col-lg-3">
                         <label class="small">Nombre <strong class="text-danger">*</strong></label>
@@ -565,17 +526,29 @@
         </div>
 
         <hr>
-        <div class="form-row mt-3 px-3">
+        <div class="form-row mt-3 mb-2 px-3">
             <div class="col-sm-9 col-lg-9">
                 <span class="small">Los campos marcados con <strong class="text-danger">*</strong> son obligatorios.</span>
             </div>
             <div class="col-sm-3 col-lg-3 text-right">
-                <button @click="handleSubmit" class="btn-oxxean-primary btn-sm btn-size-oxxean">
-                    <i class="fa-solid fa-circle-plus mr-2"></i> 
-                    Guardar
-                </button>
-            </div>
+              <button @click="handleUpdate" class="btn-oxxean-primary btn-sm btn-size-oxxean" :disabled="isSaving">
+                  <i :class="isSaving ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-save'" class="mr-2"></i> 
+                  {{ isSaving ? 'Actualizando...' : 'Actualizar' }}
+              </button>
+          </div>
         </div>
     </div>
 </div>
 </template>
+<style scoped>
+  .animate-fade-in {
+    animation: fadeIn 0.5s ease-in-out;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .btn-size-oxxean {
+    min-width: 120px;
+  }
+</style>

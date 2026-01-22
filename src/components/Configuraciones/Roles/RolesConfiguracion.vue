@@ -36,8 +36,8 @@ onMounted(fetchRoles);
 
   <DataTableComponents :data="roles" :columns="roleColumns" :loading="loadingRoles" filterKey="tipoRolUsuario" searchPlaceholder="nombre del rol">
     <template #actions="{ item }">
-      <button class="btn btn-sm btn-warning text-white mr-2"><i class="fas fa-edit"></i></button>
-      <button class="btn btn-sm btn-danger text-white"><i class="fas fa-trash"></i></button>
+      <button class="btn btn-sm btn-light border mr-1 text-primary shadow-sm2"><i class="fas fa-edit"></i></button>
+      <button class="btn btn-sm btn-light border text-danger shadow-sm"><i class="fa-solid fa-trash-can"></i></button>
     </template>
   </DataTableComponents>
 </template>

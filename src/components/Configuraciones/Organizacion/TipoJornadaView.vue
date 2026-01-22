@@ -38,10 +38,10 @@ const formulario = ref({
 const cargarDatos = async () => {
     cargandoTabla.value = true;
     try {
-        const data = await obtenerTiposJornada();
-        listaJornadas.value = data.filter(item => item.status !== 0);
+        const response = await obtenerTiposJornada();
+        listaJornadas.value = response.data.filter(item => item.status !== 0);
     } catch (error) {
-        Swal.fire({ ...swalConfig, icon: 'error', title: 'Error al cargar' });
+        Swal.fire({ ...swalConfig, icon: 'error', text: 'Error al cargar Tipos de Jornada' });
     } finally {
         cargandoTabla.value = false;
     }
@@ -137,7 +137,7 @@ onMounted(cargarDatos);
                     <i class="fas fa-edit"></i>
                 </button>
                 <button @click="confirmarEliminar(item.idTipoJornada)" class="btn btn-sm btn-light border text-danger shadow-sm">
-                    <i class="fas fa-trash"></i>
+                    <i class="fa-solid fa-trash-can"></i>
                 </button>
             </template>
         </DataTableComponents>

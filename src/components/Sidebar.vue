@@ -31,12 +31,16 @@
                 <span v-if="!isCollapsed" class="link-text">Inicio</span>
             </router-link>
             <router-link to="/gestion-personas" class="nav-link mb-1" title="Gestión Personas" active-class="active">
-                <span class="icon"><i class="fa-solid fa-people-arrows"></i></span>
+                <span class="icon"><i class="fa-solid fa-users-rectangle"></i></span>
+                <span v-if="!isCollapsed" class="link-text">Colaboradores</span>
+            </router-link>
+            <router-link to="/nombradas" class="nav-link mb-1" title="Gestión Personas" active-class="active">
+                <span class="icon"><i class="fa-solid fa-file-circle-check"></i></span>
                 <span v-if="!isCollapsed" class="link-text">Nombradas</span>
             </router-link>
             <router-link to="/configuracion" class="nav-link mb-1" title="Configuración" active-class="active">
                 <span class="icon"><i class="fas fa-cog"></i></span>
-                <span v-if="!isCollapsed" class="link-text">Ajustes</span>
+                <span v-if="!isCollapsed" class="link-text">Mantenedores</span>
             </router-link>
         </nav>
     </div>

@@ -16,7 +16,7 @@ const close = () => {
     <div v-if="modelValue" class="modal-overlay">
         <div class="modal-container shadow-lg">
             <div class="modal-header-oxxean">
-                <h5 class="m-0">{{ title }}</h5>
+                <h5 class="m-0 r">{{ title }}</h5>
                 <button @click="close" class="close-btn">&times;</button>
             </div>
             
@@ -63,7 +63,8 @@ const close = () => {
 .modal-header-oxxean {
     background-color: #1E6181;
     color: white;
-    padding: 15px;
+    padding: 5px;
+    padding-left: 20px;
     display: flex;
     justify-content: space-between;
     align-items: center;

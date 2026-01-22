@@ -27,8 +27,14 @@ const routes = [
   {
     path: '/gestion-personas/nueva-ficha-empleado',
     name: 'NuevaFichaEmpleado',
-    component: () => import('../components/GestionPersonas/NuevaFichaEmpleado.vue'),
+    component: () => import('../components/GestionPersonas/EmpleadosEventuales/NuevaFichaEmpleado.vue'),
     meta: {requiresAuth: true, role: [1]}
+  },
+  {
+    path: '/gestion-personas/actualizar-ficha-empleado/:idEmpleado',
+    name: 'ActualizarFichaEmpleado',
+    component: () => import('../components/GestionPersonas/EmpleadosEventuales/EditarFichaEmpleado.vue'),
+    meta: { requiresAuth: true, role: [1]}
   },
   {
     path: '/configuracion',

@@ -5,6 +5,7 @@ const ENDPOINT_EMPLEADOS = '/empleados';
 export const obtenerEmpleados = async () => {
     try {
         const response = await api.get(ENDPOINT_EMPLEADOS);
+        console.log("empleados: ", response);
         return response.data;
     } catch (error) {
         console.error("Error al obtener empleados:", error.response?.data || error.message);

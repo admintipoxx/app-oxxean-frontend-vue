@@ -42,7 +42,7 @@ const cargarDatos = async () => {
         const data = response.data || response;
         listaLocaciones.value = data.filter(item => item.status !== 0);
     } catch (error) {
-        Swal.fire({ ...swalConfig, icon: 'error', title: 'Error al cargar' });
+        Swal.fire({ ...swalConfig, icon: 'error', text: 'Error al cargar Locaciones' });
     } finally {
         cargandoTabla.value = false;
     }
@@ -138,7 +138,7 @@ onMounted(cargarDatos);
                     <i class="fas fa-edit"></i>
                 </button>
                 <button @click="confirmarEliminar(item.idLocacion)" class="btn btn-sm btn-light border text-danger shadow-sm">
-                    <i class="fas fa-trash"></i>
+                    <i class="fa-solid fa-trash-can"></i>
                 </button>
             </template>
         </DataTableComponents>

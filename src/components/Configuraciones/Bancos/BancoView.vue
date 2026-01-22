@@ -39,7 +39,7 @@ const cargarDatos = async () => {
         const data = await obtenerTiposBanco();
         listaBancos.value = data.filter(b => b.status !== 0);
     } catch (error) {
-        Swal.fire({ ...swalConfig, icon: 'error', text: 'Error al cargar' });
+        Swal.fire({ ...swalConfig, icon: 'error', text: 'Error al cargar Bancos' });
     } finally {
         cargandoTabla.value = false;
     }
@@ -133,7 +133,7 @@ onMounted(cargarDatos);
                     <i class="fas fa-edit"></i>
                 </button>
                 <button @click="confirmarEliminar(item.idTipoBanco)" class="btn btn-sm btn-light border text-danger shadow-sm">
-                    <i class="fas fa-trash"></i>
+                    <i class="fa-solid fa-trash-can"></i>
                 </button>
             </template>
         </DataTableComponents>

@@ -2,7 +2,7 @@ import api from "./axios";
 
 export const obtenerTiposAfc = async () => {
     try {
-        const { data } = await api.get('/tipo-afc');
+        const data = await api.get('/tipo-afc');
         return data;
     } catch (error) {
         throw error.response?.data || error;
@@ -11,7 +11,7 @@ export const obtenerTiposAfc = async () => {
 
 export const crearTipoAfc = async (datos) => {
     try {
-        const { data } = await api.post('/tipo-afc', datos);
+        const data = await api.post('/tipo-afc', datos);
         return data;
     } catch (error) {
         throw error.response?.data || error;
@@ -20,7 +20,7 @@ export const crearTipoAfc = async (datos) => {
 
 export const actualizarTipoAfc = async (id, datos) => {
     try {
-        const { data } = await api.patch(`/tipo-afc/${id}`, datos);
+        const data = await api.patch(`/tipo-afc/${id}`, datos);
         return data;
     } catch (error) {
         throw error.response?.data || error;
@@ -29,7 +29,7 @@ export const actualizarTipoAfc = async (id, datos) => {
 
 export const eliminarTipoAfc = async (id) => {
     try {
-        const { data } = await api.delete(`/tipo-afc/${id}`);
+        const data = await api.delete(`/tipo-afc/${id}`);
         return data;
     } catch (error) {
         throw error.response?.data || error;

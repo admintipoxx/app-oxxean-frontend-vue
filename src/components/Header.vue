@@ -107,7 +107,6 @@
   font-size: 0.9rem;
 }
 
-/* Clases de utilidad para el centrado perfecto */
 .flex-1 {
   flex: 1;
 }

@@ -6,7 +6,7 @@ const tarifario = ref([]);
 const loading = ref(true);
 
 const columns = [
-  { key: 'id', label: 'ID', width: '10%' },
+  { key: 'id', label: 'Cod Ext.', width: '10%' },
   { key: 'tipoLabor', label: 'Tipo Labor', width: '50%' },
   { key: 'tarifa', label: 'Tarifa', width: '20%' },
   { key: 'status', label: 'Estado', width: '20%' }
@@ -18,12 +18,10 @@ const fetchTarifarioMock = async () => {
     await new Promise(resolve => setTimeout(resolve, 200));
 
     tarifario.value = [
-      { id: 101, tipoLabor: 'Movilizador', tarifa: 15000, status: 1 },
-      { id: 102, tipoLabor: 'Maquinista de Grúa Portuaria', tarifa: 32000, status: 1 },
-      { id: 103, tipoLabor: 'Operador de Reach Stacker', tarifa: 28500, status: 1 },
-      { id: 104, tipoLabor: 'Tarjador Portuario', tarifa: 18000, status: 1 },
-      { id: 105, tipoLabor: 'Capataz de Cuadrilla', tarifa: 25000, status: 1 },
-      { id: 106, tipoLabor: 'Operador de Montacargas', tarifa: 21000, status: 0 },
+      { id: 30, tipoLabor: 'Amarrador(L-S)', tarifa: 32000, status: 1 },
+      { id: 30, tipoLabor: 'Amarrador(D)', tarifa: 39100, status: 1 },
+      { id: 16, tipoLabor: 'Movilizador', tarifa: 0, status: 1 },
+      { id: 16, tipoLabor: 'Movilizador Extendido UCO', tarifa: 0, status: 1 },
     ];
   } catch (error) {
     console.error("Error al cargar el tarifario:", error);
@@ -67,7 +65,7 @@ onMounted(fetchTarifarioMock);
         <i class="fas fa-edit"></i>
       </button>
       <button class="btn btn-sm btn-danger text-white">
-        <i class="fas fa-trash"></i>
+        <i class="fa-solid fa-trash-can"></i>
       </button>
     </template>
   </DataTableComponents>
