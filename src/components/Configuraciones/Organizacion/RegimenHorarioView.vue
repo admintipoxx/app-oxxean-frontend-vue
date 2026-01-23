@@ -20,7 +20,7 @@ const swalConfig = {
 };
 
 const columnas = [
-    { key: 'idTipoRegimenHorario', label: 'ID', width: '80px', align: 'center' },
+    { key: 'idTipoRegimenHorario', label: '#', width: '80px', align: 'center' },
     { key: 'tipoRegimenHorario', label: 'Tipo de Régimen Horario', align: 'left' },
 ];
 
@@ -117,9 +117,9 @@ onMounted(cargarDatos);
 </script>
 
 <template>
-    <div class="container-fluid pt-2 p-2">
+    <div class="bg-white shadow m-2 rounded-lg p-2">
         <div class="d-flex justify-content-between align-items-center mb-3">
-            <h5 class="m-0 font-weight-bold" style="color: #1E6181;">Tipos de Régimen Horario</h5>
+            <h5 class="m-0 font-weight-bold" style="color: #1E6181;">Régimen Horario</h5>
             <button @click="abrirModalCrear" class="btn-oxxean-primary btn-size-oxxean btn-sm">
                 <i class="fas fa-plus mr-1"></i> Agregar
             </button>

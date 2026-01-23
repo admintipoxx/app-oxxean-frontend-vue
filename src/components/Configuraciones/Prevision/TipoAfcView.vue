@@ -20,7 +20,7 @@ const swalConfig = {
 };
 
 const columnas = [
-    { key: 'idTipoAfc', label: 'ID', width: '80px', align: 'center' },
+    { key: 'idTipoAfc', label: '#', width: '80px', align: 'center' },
     { key: 'tipoAfc', label: 'Tipo de AFC', align: 'left' },
 ];
 
@@ -116,7 +116,7 @@ onMounted(cargarDatos);
 </script>
 
 <template>
-    <div class="container-fluid pt-2 p-0">
+    <div class="bg-white shadow m-2 rounded-lg p-2">
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h5 class="m-0 font-weight-bold" style="color: #1E6181;">Tipos de AFC</h5>
             <button @click="abrirModalCrear" class="btn-oxxean-primary btn-size-oxxean btn-sm">

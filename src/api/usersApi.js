@@ -53,3 +53,27 @@ export async function getAllUsersCharge() {
   }
 }
 
+export async function updateUser(id, userData) {
+    try {
+        const response = await api.patch(`/users/${id}`, {
+            nombreUsuario: userData.nombreUsuario,
+            passwordUsuario: userData.passwordUsuario || undefined, 
+            status: Number(userData.status),
+            idTipoRolUsuario: Number(userData.idTipoRolUsuario)
+        });
+        return response.data;
+    } catch (error) {
+        const message = error.response?.data?.message || 'Error al actualizar usuario';
+        throw new Error(message);
+    }
+}
+
+export async function deleteUser(id) {
+    try {
+        const response = await api.delete(`/users/${id}`);
+        return response.data;
+    } catch (error) {
+        const message = error.response?.data?.message || 'Error al eliminar usuario';
+        throw new Error(message);
+    }
+}

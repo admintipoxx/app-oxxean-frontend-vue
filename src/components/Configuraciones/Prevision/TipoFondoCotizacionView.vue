@@ -23,6 +23,7 @@ const swalConfig = {
 const columnas = [
     { key: 'idTipoFondoCotizacion', label: 'ID', width: '80px', align: 'center' },
     { key: 'tipoFondoCotizacion', label: 'Fondo de Cotización', align: 'left' },
+    { key: 'porcentajeTipoFondoCotizacion', label: '% Cotización', width: '120px', align: 'center' },
 ];
 
 const listaFondos = ref([]);
@@ -33,7 +34,8 @@ const editando = ref(false);
 
 const formulario = ref({
     idTipoFondoCotizacion: null,
-    tipoFondoCotizacion: ''
+    tipoFondoCotizacion: '',
+    porcentajeTipoFondoCotizacion: 0
 });
 
 const cargarDatos = async () => {
@@ -50,7 +52,7 @@ const cargarDatos = async () => {
 
 const abrirModalCrear = () => {
     editando.value = false;
-    formulario.value = { idTipoFondoCotizacion: null, tipoFondoCotizacion: '' };
+    formulario.value = { idTipoFondoCotizacion: null, tipoFondoCotizacion: '', porcentajeTipoFondoCotizacion: 0 };
     mostrarModal.value = true;
 };
 
@@ -65,14 +67,15 @@ const guardar = async () => {
 
     cargandoProceso.value = true;
     try {
+        const payload = { 
+            tipoFondoCotizacion: formulario.value.tipoFondoCotizacion,
+            porcentajeTipoFondoCotizacion: Number(formulario.value.porcentajeTipoFondoCotizacion)
+        };
+
         if (editando.value) {
-            await actualizarTipoFondoCotizacion(formulario.value.idTipoFondoCotizacion, { 
-                tipoFondoCotizacion: formulario.value.tipoFondoCotizacion 
-            });
+            await actualizarTipoFondoCotizacion(formulario.value.idTipoFondoCotizacion, payload);
         } else {
-            await crearTipoFondoCotizacion({ 
-                tipoFondoCotizacion: formulario.value.tipoFondoCotizacion 
-            });
+            await crearTipoFondoCotizacion(payload);
         }
         
         Swal.fire({ ...swalConfig, icon: 'success', title: editando.value ? 'Actualizado' : 'Creado' });
@@ -117,7 +120,7 @@ onMounted(cargarDatos);
 </script>
 
 <template>
-    <div class="container-fluid pt-2 p-0">
+    <div class="bg-white shadow m-2 rounded-lg p-2">
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h5 class="m-0 font-weight-bold" style="color: #1E6181;">Tipos de Fondo Cotización</h5>
             <button @click="abrirModalCrear" class="btn-oxxean-primary btn-size-oxxean btn-sm">
@@ -133,6 +136,10 @@ onMounted(cargarDatos);
             searchPlaceholder="nombre del fondo"
             fileName="Fondos_Cotizacion"
         >
+            <template #cell-porcentajeTipoFondoCotizacion="{ item }">
+                {{ item.porcentajeTipoFondoCotizacion }}%
+            </template>
+
             <template #actions="{ item }">
                 <button @click="abrirModalEditar(item)" class="btn btn-sm btn-light border mr-1 text-primary shadow-sm">
                     <i class="fas fa-edit"></i>
@@ -149,15 +156,30 @@ onMounted(cargarDatos);
             :loading="cargandoProceso"
             @confirm="guardar"
         >
-            <div class="form-group mb-0">
-                <label class="small font-weight-bold">Nombre del Fondo de Cotización</label>
-                <input 
-                    v-model="formulario.tipoFondoCotizacion" 
-                    type="text" 
-                    class="form-control form-control-sm shadow-none" 
-                    placeholder="Ej: Fonasa, Isapre..."
-                    @keyup.enter="guardar"
-                >
+            <div class="form-row">
+                <div class="form-group col-md-8">
+                    <label class="small font-weight-bold">Nombre del Fondo</label>
+                    <input 
+                        v-model="formulario.tipoFondoCotizacion" 
+                        type="text" 
+                        class="form-control form-control-sm shadow-none" 
+                        placeholder="Ej: Fonasa, Isapre..."
+                    >
+                </div>
+                <div class="form-group col-md-4">
+                    <label class="small font-weight-bold">% Cotización</label>
+                    <div class="input-group input-group-sm">
+                        <input 
+                            v-model="formulario.porcentajeTipoFondoCotizacion" 
+                            type="number" 
+                            class="form-control shadow-none" 
+                            @keyup.enter="guardar"
+                        >
+                        <div class="input-group-append">
+                            <span class="input-group-text">%</span>
+                        </div>
+                    </div>
+                </div>
             </div>
         </ModalFormConfiguraciones>
     </div>

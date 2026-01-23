@@ -19,7 +19,7 @@ const swalConfig = {
 };
 
 const columnas = [
-    { key: 'idTipoFormaPago', label: 'ID', width: '80px', align: 'center' },
+    { key: 'idTipoFormaPago', label: '#', width: '80px', align: 'center' },
     { key: 'tipoFormaPago', label: 'Forma de Pago', align: 'left' },
 ];
 
@@ -59,14 +59,15 @@ const abrirModalEditar = (item) => {
 };
 
 const guardar = async () => {
-    if (!formulario.value.tipoFormaPago.trim()) return;
+    if (!formulario.value.tipoFormaPago?.trim()) return;
 
     cargandoProceso.value = true;
     try {
         if (editando.value) {
-            await actualizarTipoFormaPago({
-                idTipoFormaPago: formulario.value.idTipoFormaPago,
-                tipoFormaPago: formulario.value.tipoFormaPago
+            await actualizarTipoFormaPago({ 
+                idTipoFormaPago: Number(formulario.value.idTipoFormaPago),
+                tipoFormaPago: formulario.value.tipoFormaPago,
+                status: formulario.value.status
             });
         } else {
             await crearTipoFormaPago({ 
@@ -74,17 +75,12 @@ const guardar = async () => {
             });
         }
         
-        Swal.fire({ 
-            ...swalConfig, 
-            icon: 'success', 
-            title: editando.value ? 'Actualizado' : 'Creado' 
-        });
-        
+        Swal.fire({ ...swalConfig, icon: 'success', title: editando.value ? 'Actualizado' : 'Creado' });
         mostrarModal.value = false;
         cargarDatos();
     } catch (error) {
-        const msg = error.message && Array.isArray(error.message) ? error.message[0] : 'Error al procesar';
-        Swal.fire({ ...swalConfig, width: '350px', icon: 'error', title: msg, timer: 2000 });
+        const msg = Array.isArray(error.message) ? error.message[0] : error.message || 'Error';
+        Swal.fire({ ...swalConfig, icon: 'error', title: 'Error', text: msg, timer: 2500 });
     } finally {
         cargandoProceso.value = false;
     }
@@ -121,7 +117,7 @@ onMounted(cargarDatos);
 </script>
 
 <template>
-    <div class="container-fluid pt-2 p-0">
+    <div class="bg-white shadow m-2 rounded-lg p-2">
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h5 class="m-0 font-weight-bold" style="color: #1E6181;">Formas de Pago</h5>
             <button @click="abrirModalCrear" class="btn-oxxean-primary btn-size-oxxean btn-sm">

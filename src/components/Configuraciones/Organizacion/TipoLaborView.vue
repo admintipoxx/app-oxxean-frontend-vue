@@ -19,8 +19,10 @@ const swalConfig = {
     buttonsStyling: false
 };
 
+// 1. Agregamos la columna a la tabla
 const columnas = [
-    { key: 'idTipoLabor', label: 'ID', width: '80px', align: 'center' },
+    { key: 'idTipoLabor', label: '#', width: '6%', align: 'center' },
+    { key: 'codTipoLabor', label: 'Cod Tipo Labor', width: '15%', align: 'center' },
     { key: 'tipoLabor', label: 'Tipo de Labor', align: 'left' },
 ];
 
@@ -30,8 +32,10 @@ const cargandoProceso = ref(false);
 const mostrarModal = ref(false);
 const editando = ref(false);
 
+// 2. Agregamos el campo al formulario reactivo
 const formulario = ref({
     idTipoLabor: null,
+    codTipoLabor: null,
     tipoLabor: ''
 });
 
@@ -50,7 +54,8 @@ const cargarDatos = async () => {
 
 const abrirModalCrear = () => {
     editando.value = false;
-    formulario.value = { idTipoLabor: null, tipoLabor: '' };
+    // 3. Reseteamos el nuevo campo
+    formulario.value = { idTipoLabor: null, codTipoLabor: null, tipoLabor: '' };
     mostrarModal.value = true;
 };
 
@@ -61,18 +66,24 @@ const abrirModalEditar = (item) => {
 };
 
 const guardar = async () => {
+    // Validaciones básicas
     if (!formulario.value.tipoLabor.trim()) return;
+    if (!formulario.value.codTipoLabor) {
+        return Swal.fire({ ...swalConfig, icon: 'warning', text: 'Debe ingresar un código' });
+    }
 
     cargandoProceso.value = true;
     try {
+        // 4. Incluimos codTipoLabor en el payload de creación y actualización
+        const payload = { 
+            tipoLabor: formulario.value.tipoLabor,
+            codTipoLabor: Number(formulario.value.codTipoLabor) 
+        };
+
         if (editando.value) {
-            await actualizarTipoLabor(formulario.value.idTipoLabor, { 
-                tipoLabor: formulario.value.tipoLabor 
-            });
+            await actualizarTipoLabor(formulario.value.idTipoLabor, payload);
         } else {
-            await crearTipoLabor({ 
-                tipoLabor: formulario.value.tipoLabor 
-            });
+            await crearTipoLabor(payload);
         }
         
         Swal.fire({ ...swalConfig, icon: 'success', title: editando.value ? 'Actualizado' : 'Creado' });
@@ -117,7 +128,7 @@ onMounted(cargarDatos);
 </script>
 
 <template>
-    <div class="container-fluid pt-2 p-2">
+    <div class="bg-white shadow m-2 rounded-lg p-2">
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h5 class="m-0 font-weight-bold" style="color: #1E6181;">Tipos de Labor</h5>
             <button @click="abrirModalCrear" class="btn-oxxean-primary btn-size-oxxean btn-sm">
@@ -149,15 +160,26 @@ onMounted(cargarDatos);
             :loading="cargandoProceso"
             @confirm="guardar"
         >
-            <div class="form-group mb-0">
-                <label class="small font-weight-bold">Descripción de la Labor</label>
-                <input 
-                    v-model="formulario.tipoLabor" 
-                    type="text" 
-                    class="form-control form-control-sm shadow-none" 
-                    placeholder="Ej: Administrativo, Operativo, Cocina..."
-                    @keyup.enter="guardar"
-                >
+            <div class="form-row">
+                <div class="form-group col-md-4">
+                    <label class="small font-weight-bold">Código</label>
+                    <input 
+                        v-model="formulario.codTipoLabor" 
+                        type="number" 
+                        class="form-control form-control-sm shadow-none" 
+                        placeholder="0"
+                    >
+                </div>
+                <div class="form-group col-md-8">
+                    <label class="small font-weight-bold">Descripción de la Labor</label>
+                    <input 
+                        v-model="formulario.tipoLabor" 
+                        type="text" 
+                        class="form-control form-control-sm shadow-none" 
+                        placeholder="Ej: Administrativo, Operativo..."
+                        @keyup.enter="guardar"
+                    >
+                </div>
             </div>
         </ModalFormConfiguraciones>
     </div>

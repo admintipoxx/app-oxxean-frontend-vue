@@ -18,7 +18,7 @@ const swalConfig = {
 };
 
 const columnas = [
-    { key: 'idTipoBanco', label: 'ID', width: '80px', align: 'center' },
+    { key: 'idTipoBanco', label: '#', width: '80px', align: 'center' },
     { key: 'tipoBanco', label: 'Tipo de Banco', align: 'left' },
 ];
 
@@ -113,7 +113,7 @@ onMounted(cargarDatos);
 </script>
 
 <template>
-    <div class="container-fluid pt-2 p-0">
+    <div class="bg-white shadow m-2 rounded-lg p-2">
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h5 class="m-0 font-weight-bold" style="color: #1E6181;">Bancos</h5>
             <button @click="abrirModalCrear" class="btn-oxxean-primary btn-size-oxxean btn-sm">

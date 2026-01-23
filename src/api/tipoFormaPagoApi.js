@@ -32,7 +32,7 @@ export const crearTipoFormaPago = async (dto) => {
 
 export const actualizarTipoFormaPago = async (updateDto) => {
     try {
-        const { data } = await api.put('/tipo-forma-pago', updateDto);
+        const { data } = await api.patch(`/tipo-forma-pago/${updateDto.idTipoFormaPago}`, updateDto);
         return data;
     } catch (error) {
         console.error("Error al actualizar forma de pago:", error.response?.data || error.message);

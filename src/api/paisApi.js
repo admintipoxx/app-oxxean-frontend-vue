@@ -32,7 +32,7 @@ export const crearPais = async (paisDto) => {
 
 export const actualizarPais = async (updateDto) => {
     try {
-        const { data } = await api.put('/pais', updateDto);
+        const { data } = await api.patch(`/pais/${updateDto.idPais}`, updateDto);
         return data;
     } catch (error) {
         console.error("Error al actualizar país:", error.response?.data || error.message);

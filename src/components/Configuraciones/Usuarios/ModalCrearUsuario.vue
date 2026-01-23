@@ -1,15 +1,20 @@
 <script setup>
-import { reactive, ref, watch } from 'vue';
+import { reactive, ref, watch, computed } from 'vue';
 import { getAllRoles } from '@/api/rolesApi';
-import { registerUser } from '@/api/usersApi';
+import { registerUser, updateUser } from '@/api/usersApi'; // Importamos ambas
+import Swal from 'sweetalert2';
 
 const props = defineProps({
-    isVisible: { type: Boolean, default: false }
+    isVisible: { type: Boolean, default: false },
+    userToEdit: { type: Object, default: null } // Prop para recibir los datos al editar
 });
 
 const emit = defineEmits(['close', 'userCreated']);
 const loading = ref(false);
 const roles = ref([]);
+
+// Título dinámico
+const isEditing = computed(() => !!props.userToEdit);
 
 const form = reactive({
     nombreUsuario: '',
@@ -19,11 +24,20 @@ const form = reactive({
 });
 
 const resetForm = () => {
-    form.nombreUsuario = '';
-    form.passwordUsuario = '';
-    form.status = 1;
-    if (roles.value.length > 0) {
-        form.idTipoRolUsuario = roles.value[0].idTipoRolUsuario;
+    if (isEditing.value) {
+        // Cargar datos del usuario a editar
+        form.nombreUsuario = props.userToEdit.nombreUsuario;
+        form.passwordUsuario = ''; // La contraseña se deja vacía al editar
+        form.status = props.userToEdit.status;
+        form.idTipoRolUsuario = props.userToEdit.rol?.idTipoRolUsuario || props.userToEdit.idTipoRolUsuario;
+    } else {
+        // Reset para nuevo usuario
+        form.nombreUsuario = '';
+        form.passwordUsuario = '';
+        form.status = 1;
+        if (roles.value.length > 0) {
+            form.idTipoRolUsuario = roles.value[0].idTipoRolUsuario;
+        }
     }
 };
 
@@ -31,7 +45,8 @@ const cargarRoles = async () => {
     try {
         const data = await getAllRoles();
         roles.value = data;
-        if (roles.value.length > 0 && !form.idTipoRolUsuario) {
+        // Solo asignar por defecto si no estamos editando
+        if (roles.value.length > 0 && !form.idTipoRolUsuario && !isEditing.value) {
             form.idTipoRolUsuario = roles.value[0].idTipoRolUsuario;
         }
     } catch (error) {
@@ -39,9 +54,9 @@ const cargarRoles = async () => {
     }
 };
 
-watch(() => props.isVisible, (newVal) => {
+watch(() => props.isVisible, async (newVal) => {
     if (newVal) {
-        cargarRoles();
+        await cargarRoles();
         resetForm();
     }
 });
@@ -51,16 +66,25 @@ const closeModal = () => {
 };
 
 const handleSubmit = async () => {
-    if (!form.idTipoRolUsuario) return alert("Por favor seleccione un rol");
+    if (!form.idTipoRolUsuario) return Swal.fire('Aviso', "Seleccione un rol", 'warning');
     
     loading.value = true;
     try {
-        await registerUser(form);
-        alert("Usuario creado exitosamente");
+        if (isEditing.value) {
+            // Lógica de Actualización
+            const id = props.userToEdit.idUsuario;
+            await updateUser(id, form);
+            Swal.fire({ icon: 'success', title: 'Usuario actualizado', timer: 1500, showConfirmButton: false });
+        } else {
+            // Lógica de Creación
+            await registerUser(form);
+            Swal.fire({ icon: 'success', title: 'Usuario creado', timer: 1500, showConfirmButton: false });
+        }
+        
         emit('userCreated'); 
         closeModal();
     } catch (error) {
-        alert(error.message || "Error al registrar usuario");
+        Swal.fire('Error', error.message || "Error en la operación", 'error');
     } finally {
         loading.value = false;
     }
@@ -76,25 +100,34 @@ const handleSubmit = async () => {
         <div class="modal-content border-0">
           
           <div class="modal-header bg-oxxean-primary text-white p-2">
-            <h5 class="modal-title font-weight-bold ml-2">Crear Nuevo Usuario</h5>
+            <h5 class="modal-title font-weight-bold ml-2">
+                {{ isEditing ? 'Editar Usuario' : 'Crear Nuevo Usuario' }}
+            </h5>
           </div>
 
           <div class="modal-body p-4">
             <form @submit.prevent="handleSubmit">
               <div class="form-row">
                 <div class="form-group col-md-6">
-                  <label class="d">Nombre de Usuario</label>
+                  <label>Nombre de Usuario</label>
                   <input v-model="form.nombreUsuario" type="text" class="form-control form-control-sm" placeholder="Ej: Ricardo" required>
                 </div>
                 <div class="form-group col-md-6">
-                  <label class="">Contraseña</label>
-                  <input v-model="form.passwordUsuario" type="password" class="form-control form-control-sm" placeholder="********" required>
+                  <label>Contraseña {{ isEditing ? '(Opcional)' : '' }}</label>
+                  <input 
+                    v-model="form.passwordUsuario" 
+                    type="password" 
+                    class="form-control form-control-sm" 
+                    placeholder="********" 
+                    :required="!isEditing"
+                  >
+                  <small v-if="isEditing" class="text-muted">Dejar en blanco para no cambiarla</small>
                 </div>
               </div>
               
               <div class="form-row">
                 <div class="form-group col-md-6">
-                  <label class="">Rol de Usuario</label>
+                  <label>Rol de Usuario</label>
                   <select v-model="form.idTipoRolUsuario" class="form-control form-control-sm" required>
                     <option v-for="rol in roles" :key="rol.idTipoRolUsuario" :value="rol.idTipoRolUsuario">
                       {{ rol.tipoRolUsuario }}
@@ -102,7 +135,7 @@ const handleSubmit = async () => {
                   </select>
                 </div>
                 <div class="form-group col-md-6">
-                  <label class="">Estado</label>
+                  <label>Estado</label>
                   <select v-model="form.status" class="form-control form-control-sm">
                     <option :value="1">Activo</option>
                     <option :value="0">Inactivo</option>
@@ -114,10 +147,10 @@ const handleSubmit = async () => {
                 <button type="button" class="btn btn-sm btn-outline-secondary mr-2" @click="closeModal" :disabled="loading">
                  <i class="fa-solid fa-circle-xmark"></i> Cancelar
                 </button>
-                <button type="submit" class="btn-sm btn-oxxean-primary bg-oxxean-primary" :disabled="loading">
+                <button type="submit" class="btn-sm btn-oxxean-primary bg-oxxean-primary shadow-sm" :disabled="loading">
                   <span v-if="loading" class="spinner-border spinner-border-sm mr-1"></span>
                   <i class="fa-solid fa-circle-check"></i>
-                  {{ loading ? 'Registrando...' : 'Crear Usuario' }}
+                  {{ loading ? 'Procesando...' : (isEditing ? 'Guardar Cambios' : 'Crear Usuario') }}
                 </button>
               </div>
             </form>

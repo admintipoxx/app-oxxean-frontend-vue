@@ -20,7 +20,7 @@ const swalConfig = {
 };
 
 const columnas = [
-    { key: 'idTipoClasificacionIne', label: 'ID', width: '80px', align: 'center' },
+    { key: 'idTipoClasificacionIne', label: '#', width: '80px', align: 'center' },
     { key: 'tipoClasificacionIne', label: 'Tipo Clasificación INE', align: 'left' },
 ];
 
@@ -117,7 +117,7 @@ onMounted(cargarDatos);
 </script>
 
 <template>
-    <div class="container-fluid pt-2 p-2">
+    <div class="bg-white shadow m-2 rounded-lg p-2">
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h5 class="m-0 font-weight-bold" style="color: #1E6181;">Clasificaciones INE</h5>
             <button @click="abrirModalCrear" class="btn-oxxean-primary btn-size-oxxean btn-sm">

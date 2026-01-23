@@ -19,8 +19,10 @@ const swalConfig = {
     buttonsStyling: false
 };
 
+// 1. Agregamos el Código a las columnas
 const columnas = [
-    { key: 'idTipoContrato', label: 'ID', width: '80px', align: 'center' },
+    { key: 'idTipoContrato', label: '#', width: '7%', align: 'center' },
+    { key: 'codTipoContrato', label: 'Cod Tipo Contrato', width: '15%', align: 'center' },
     { key: 'tipoContrato', label: 'Tipo de Contrato', align: 'left' },
 ];
 
@@ -30,8 +32,10 @@ const cargandoProceso = ref(false);
 const mostrarModal = ref(false);
 const editando = ref(false);
 
+// 2. Agregamos codTipoContrato al formulario inicial
 const formulario = ref({
     idTipoContrato: null,
+    codTipoContrato: null,
     tipoContrato: ''
 });
 
@@ -49,7 +53,8 @@ const cargarDatos = async () => {
 
 const abrirModalCrear = () => {
     editando.value = false;
-    formulario.value = { idTipoContrato: null, tipoContrato: '' };
+    // 3. Reset del formulario incluyendo el nuevo código
+    formulario.value = { idTipoContrato: null, codTipoContrato: null, tipoContrato: '' };
     mostrarModal.value = true;
 };
 
@@ -60,18 +65,24 @@ const abrirModalEditar = (item) => {
 };
 
 const guardar = async () => {
+    // Validaciones
     if (!formulario.value.tipoContrato.trim()) return;
+    if (!formulario.value.codTipoContrato) {
+        return Swal.fire({ ...swalConfig, icon: 'warning', text: 'El código es obligatorio' });
+    }
 
     cargandoProceso.value = true;
     try {
+        // 4. Payload con ambos atributos
+        const payload = { 
+            tipoContrato: formulario.value.tipoContrato,
+            codTipoContrato: Number(formulario.value.codTipoContrato)
+        };
+
         if (editando.value) {
-            await actualizarTipoContrato(formulario.value.idTipoContrato, { 
-                tipoContrato: formulario.value.tipoContrato 
-            });
+            await actualizarTipoContrato(formulario.value.idTipoContrato, payload);
         } else {
-            await crearTipoContrato({ 
-                tipoContrato: formulario.value.tipoContrato 
-            });
+            await crearTipoContrato(payload);
         }
         
         Swal.fire({ ...swalConfig, icon: 'success', title: editando.value ? 'Actualizado' : 'Creado' });
@@ -116,7 +127,7 @@ onMounted(cargarDatos);
 </script>
 
 <template>
-    <div class="container-fluid pt-2 p-0">
+    <div class="bg-white shadow m-2 rounded-lg p-2">
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h5 class="m-0 font-weight-bold" style="color: #1E6181;">Tipos de Contrato</h5>
             <button @click="abrirModalCrear" class="btn-oxxean-primary btn-size-oxxean btn-sm">
@@ -148,15 +159,26 @@ onMounted(cargarDatos);
             :loading="cargandoProceso"
             @confirm="guardar"
         >
-            <div class="form-group mb-0">
-                <label class="small font-weight-bold">Nombre del Tipo de Contrato</label>
-                <input 
-                    v-model="formulario.tipoContrato" 
-                    type="text" 
-                    class="form-control form-control-sm shadow-none" 
-                    placeholder="Ej: Indefinido, Plazo Fijo..."
-                    @keyup.enter="guardar"
-                >
+            <div class="form-row">
+                <div class="form-group col-md-4">
+                    <label class="small font-weight-bold">Cod Tipo Contrato</label>
+                    <input 
+                        v-model="formulario.codTipoContrato" 
+                        type="number" 
+                        class="form-control form-control-sm shadow-none" 
+                        placeholder="0"
+                    >
+                </div>
+                <div class="form-group col-md-8">
+                    <label class="small font-weight-bold">Nombre del Tipo de Contrato</label>
+                    <input 
+                        v-model="formulario.tipoContrato" 
+                        type="text" 
+                        class="form-control form-control-sm shadow-none" 
+                        placeholder="Ej: Indefinido..."
+                        @keyup.enter="guardar"
+                    >
+                </div>
             </div>
         </ModalFormConfiguraciones>
     </div>

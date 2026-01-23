@@ -32,7 +32,7 @@ export const crearTipoDocumento = async (tipoDocumentoDto) => {
 
 export const actualizarTipoDocumento = async (updateDto) => {
     try {
-        const { data } = await api.put('/tipo-documento', updateDto);
+        const { data } = await api.patch(`/tipo-documento/${updateDto.idTipoDocumento}`, updateDto);
         return data;
     } catch (error) {
         console.error("Error al actualizar tipo de documento:", error.response?.data || error.message);

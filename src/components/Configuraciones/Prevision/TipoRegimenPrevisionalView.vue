@@ -20,9 +20,11 @@ const swalConfig = {
     buttonsStyling: false
 };
 
+// 1. Columnas actualizadas con Porcentaje
 const columnas = [
     { key: 'idTipoRegimenPrevisional', label: 'ID', width: '80px', align: 'center' },
     { key: 'tipoRegimenPrevisional', label: 'Régimen Previsional', align: 'left' },
+    { key: 'porcentajeTipoRegimenPrevisional', label: '% Cotización', width: '120px', align: 'center' },
 ];
 
 const listaRegimenes = ref([]);
@@ -31,9 +33,11 @@ const cargandoProceso = ref(false);
 const mostrarModal = ref(false);
 const editando = ref(false);
 
+// 2. Formulario con el nuevo atributo entero
 const formulario = ref({
     idTipoRegimenPrevisional: null,
-    tipoRegimenPrevisional: ''
+    tipoRegimenPrevisional: '',
+    porcentajeTipoRegimenPrevisional: 0
 });
 
 const cargarDatos = async () => {
@@ -50,7 +54,12 @@ const cargarDatos = async () => {
 
 const abrirModalCrear = () => {
     editando.value = false;
-    formulario.value = { idTipoRegimenPrevisional: null, tipoRegimenPrevisional: '' };
+    // Reset incluyendo el porcentaje
+    formulario.value = { 
+        idTipoRegimenPrevisional: null, 
+        tipoRegimenPrevisional: '',
+        porcentajeTipoRegimenPrevisional: 0 
+    };
     mostrarModal.value = true;
 };
 
@@ -65,14 +74,16 @@ const guardar = async () => {
 
     cargandoProceso.value = true;
     try {
+        // 3. Payload formateado con Number entero (parseInt por seguridad)
+        const payload = { 
+            tipoRegimenPrevisional: formulario.value.tipoRegimenPrevisional,
+            porcentajeTipoRegimenPrevisional: parseInt(formulario.value.porcentajeTipoRegimenPrevisional) || 0
+        };
+
         if (editando.value) {
-            await actualizarRegimenPrevisional(formulario.value.idTipoRegimenPrevisional, { 
-                tipoRegimenPrevisional: formulario.value.tipoRegimenPrevisional 
-            });
+            await actualizarRegimenPrevisional(formulario.value.idTipoRegimenPrevisional, payload);
         } else {
-            await crearRegimenPrevisional({ 
-                tipoRegimenPrevisional: formulario.value.tipoRegimenPrevisional 
-            });
+            await crearRegimenPrevisional(payload);
         }
         
         Swal.fire({ ...swalConfig, icon: 'success', title: editando.value ? 'Actualizado' : 'Creado' });
@@ -117,7 +128,7 @@ onMounted(cargarDatos);
 </script>
 
 <template>
-    <div class="container-fluid pt-2 p-0">
+    <div class="bg-white shadow m-2 rounded-lg p-2">
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h5 class="m-0 font-weight-bold" style="color: #1E6181;">Regímenes Previsionales</h5>
             <button @click="abrirModalCrear" class="btn-oxxean-primary btn-size-oxxean btn-sm">
@@ -133,6 +144,10 @@ onMounted(cargarDatos);
             searchPlaceholder="nombre del régimen"
             fileName="Regimenes_Previsionales"
         >
+            <template #cell-porcentajeTipoRegimenPrevisional="{ item }">
+                <span class="">{{ item.porcentajeTipoRegimenPrevisional }}%</span>
+            </template>
+
             <template #actions="{ item }">
                 <button @click="abrirModalEditar(item)" class="btn btn-sm btn-light border mr-1 text-primary shadow-sm">
                     <i class="fas fa-edit"></i>
@@ -149,15 +164,27 @@ onMounted(cargarDatos);
             :loading="cargandoProceso"
             @confirm="guardar"
         >
-            <div class="form-group mb-0">
-                <label class="small font-weight-bold">Nombre del Régimen Previsional</label>
-                <input 
-                    v-model="formulario.tipoRegimenPrevisional" 
-                    type="text" 
-                    class="form-control form-control-sm shadow-none" 
-                    placeholder="Ej: AFP, IPS, etc..."
-                    @keyup.enter="guardar"
-                >
+            <div class="form-row">
+                <div class="form-group col-md-8">
+                    <label class="small font-weight-bold">Nombre del Régimen</label>
+                    <input 
+                        v-model="formulario.tipoRegimenPrevisional" 
+                        type="text" 
+                        class="form-control form-control-sm shadow-none" 
+                        placeholder="Ej: AFP, IPS, etc..."
+                    >
+                </div>
+                <div class="form-group col-md-4">
+                    <label class="small font-weight-bold">Porcentaje (%)</label>
+                    <input 
+                        v-model="formulario.porcentajeTipoRegimenPrevisional" 
+                        type="number" 
+                        class="form-control form-control-sm shadow-none" 
+                        placeholder="0"
+                        onkeypress="return event.charCode >= 48 && event.charCode <= 57"
+                        @keyup.enter="guardar"
+                    >
+                </div>
             </div>
         </ModalFormConfiguraciones>
     </div>

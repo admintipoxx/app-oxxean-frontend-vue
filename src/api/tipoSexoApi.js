@@ -33,7 +33,7 @@ export const crearTipoSexo = async (tipoSexoDto) => {
 
 export const actualizarTipoSexo = async (id, updateDto) => {
     try {
-        const { data } = await api.put(`/tipo-sexo/${id}`, updateDto);
+        const { data } = await api.patch(`/tipo-sexo/${id}`, updateDto);
         return data;
     } catch (error) {
         console.error("Error al actualizar tipo de sexo:", error.response?.data || error.message);

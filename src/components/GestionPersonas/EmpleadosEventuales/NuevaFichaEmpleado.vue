@@ -185,6 +185,18 @@
             }
         }
     });
+
+    watch(() => form.idEmpresa, (val) => {
+        if (!val) return; 
+
+        if (Number(val) === 1) {
+            form.idTipoRecinto = 1;
+        }else if(Number(val) === 2){ 
+            form.idTipoRecinto = 2;
+        } else {
+            form.idTipoRecinto = null; 
+        }
+    });
     
     onMounted(() => {
         cargarCatalogosFormulario();

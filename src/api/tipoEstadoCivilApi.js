@@ -32,7 +32,7 @@ export const crearTipoEstadoCivil = async (dto) => {
 
 export const actualizarTipoEstadoCivil = async (updateDto) => {
     try {
-        const { data } = await api.put('/tipo-estado-civil', updateDto);
+        const { data } = await api.patch(`/tipo-estado-civil/${updateDto.idTipoEstadoCivil}`, updateDto);
         return data;
     } catch (error) {
         console.error("Error al actualizar estado civil:", error.response?.data || error.message);

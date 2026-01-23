@@ -19,8 +19,10 @@ const swalConfig = {
     buttonsStyling: false
 };
 
+// 1. Agregamos codLocacion a las columnas
 const columnas = [
-    { key: 'idLocacion', label: 'ID', width: '80px', align: 'center' },
+    { key: 'idLocacion', label: '#', width: '6%', align: 'center' },
+    { key: 'codLocacion', label: 'COD Locacion', width: '15%', align: 'center' },
     { key: 'nombreLocacion', label: 'Nombre de Locación', align: 'left' },
 ];
 
@@ -30,8 +32,10 @@ const cargandoProceso = ref(false);
 const mostrarModal = ref(false);
 const editando = ref(false);
 
+// 2. Agregamos codLocacion al formulario
 const formulario = ref({
     idLocacion: null,
+    codLocacion: null,
     nombreLocacion: ''
 });
 
@@ -50,7 +54,8 @@ const cargarDatos = async () => {
 
 const abrirModalCrear = () => {
     editando.value = false;
-    formulario.value = { idLocacion: null, nombreLocacion: '' };
+    // 3. Reset del formulario incluyendo el código
+    formulario.value = { idLocacion: null, codLocacion: null, nombreLocacion: '' };
     mostrarModal.value = true;
 };
 
@@ -62,17 +67,22 @@ const abrirModalEditar = (item) => {
 
 const guardar = async () => {
     if (!formulario.value.nombreLocacion.trim()) return;
+    if (!formulario.value.codLocacion) {
+        return Swal.fire({ ...swalConfig, icon: 'warning', text: 'El código es obligatorio' });
+    }
 
     cargandoProceso.value = true;
     try {
+        // 4. Preparamos el payload con ambos campos
+        const payload = { 
+            nombreLocacion: formulario.value.nombreLocacion,
+            codLocacion: Number(formulario.value.codLocacion)
+        };
+
         if (editando.value) {
-            await actualizarLocacion(formulario.value.idLocacion, { 
-                nombreLocacion: formulario.value.nombreLocacion 
-            });
+            await actualizarLocacion(formulario.value.idLocacion, payload);
         } else {
-            await crearLocacion({ 
-                nombreLocacion: formulario.value.nombreLocacion 
-            });
+            await crearLocacion(payload);
         }
         
         Swal.fire({ ...swalConfig, icon: 'success', title: editando.value ? 'Actualizado' : 'Creado' });
@@ -117,7 +127,7 @@ onMounted(cargarDatos);
 </script>
 
 <template>
-    <div class="container-fluid pt-2 p-2">
+    <div class="bg-white shadow m-2 rounded-lg p-2">
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h5 class="m-0 font-weight-bold" style="color: #1E6181;">Lista de Locaciones</h5>
             <button @click="abrirModalCrear" class="btn-oxxean-primary btn-size-oxxean btn-sm">
@@ -149,15 +159,26 @@ onMounted(cargarDatos);
             :loading="cargandoProceso"
             @confirm="guardar"
         >
-            <div class="form-group mb-0">
-                <label class="small font-weight-bold">Nombre de la Locación</label>
-                <input 
-                    v-model="formulario.nombreLocacion" 
-                    type="text" 
-                    class="form-control form-control-sm shadow-none" 
-                    placeholder="Ej: Bodega Central, Oficina Norte, Sucursal Sur..."
-                    @keyup.enter="guardar"
-                >
+            <div class="form-row">
+                <div class="form-group col-md-4">
+                    <label class="small font-weight-bold">Código</label>
+                    <input 
+                        v-model="formulario.codLocacion" 
+                        type="number" 
+                        class="form-control form-control-sm shadow-none" 
+                        placeholder="0"
+                    >
+                </div>
+                <div class="form-group col-md-8">
+                    <label class="small font-weight-bold">Nombre de la Locación</label>
+                    <input 
+                        v-model="formulario.nombreLocacion" 
+                        type="text" 
+                        class="form-control form-control-sm shadow-none" 
+                        placeholder="Ej: Bodega Central..."
+                        @keyup.enter="guardar"
+                    >
+                </div>
             </div>
         </ModalFormConfiguraciones>
     </div>
