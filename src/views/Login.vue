@@ -45,7 +45,7 @@
             
             <div class="col-md-6 p-5 bg-white">
               <div class="mb-4 text-center">
-                <img src="/public/icons/1.png" alt="" width="130px">
+                <img src="/icons/1.png" alt="" width="130px">
                 <h3 class="font-weight-bold">Bienvenido</h3>
               </div>
               
@@ -87,7 +87,7 @@
 <style scoped>
 .login-wrapper {
   background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.2)), 
-              url('/public/images/login-img.png');
+              url('/images/login-img.png');
   background-size: cover;
   background-position: center;
   background-attachment: fixed;

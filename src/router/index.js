@@ -159,6 +159,12 @@ const routes = [
     component: () => import('../components/Configuraciones/Organizacion/TipoPeriodoPagoView.vue'),
     meta: { requiresAuth: true, rol: [1]}
   },
+  {
+    path: '/tarifario',
+    name: 'Tarifario',
+    component: () => import('../components/Configuraciones/Organizacion/TarifarioView.vue'),
+    meta: { requiresAuth: true, rol: [1]}
+  },
   // Datos Empleados
   {
     path: '/tipo-documento',

@@ -1,11 +1,12 @@
 <script setup>
-    import { ref, reactive, onMounted, watch, toRaw } from 'vue';
+    import { ref, reactive, onMounted, watch, toRaw, computed } from 'vue';
     import { useSelectsEmpleadoEventual } from '@/composables/useSelectsEmpleadoEventual';
     import Swal from 'sweetalert2';
     import { validarRut, formatearRut } from '@/utils/validateRut';
     import { crearEmpleado } from '@/api/empleadoApi';
     import { useUsuarioStore } from '@/stores/usuarioStore';
     import { useRouter } from 'vue-router';
+    import { verificarDocumentoUnico } from '@/api/empleadoApi';
 
     const usuarioStore = useUsuarioStore();
     const router = useRouter();
@@ -31,7 +32,7 @@
         idTipoEstadoApv: 1,
         idEmpresa: '', idTipoCargo: '', idJefaturaSupervisor: '', idComuna: '', idTipoRecinto: '', 
         idTipoEstadoSindicato: 1, 
-        idTipoContrato: 2, idTipoJornada: '', idTipoRegimenHorario: '', idTipoLabor: '', idTipoClasificacionIne: 1, idLocacion: '', 
+        idTipoContrato: 2, idTipoJornada: '', idTipoRegimenHorario: '', idTipoLabor: 1, idTipoClasificacionIne: 1, idLocacion: '', 
         idTipoEstadoMutual: 1, 
         codigoCentroCosto: ''
     });
@@ -39,6 +40,41 @@
     const handleFile = (event) => {
         const file = event.target.files[0];
         fileName.value = file ? file.name : '';
+    };
+
+    const validarNumeroDocumentoExistente = async () => {
+        const numero = form.numeroDocumentoEmpleado;
+        
+        if (!numero) return;
+
+        if (form.idTipoDocumentoEmpleado === 1) {
+            if (!validarRut(numero)) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'RUT no válido',
+                    text: 'El número de documento ingresado no es un RUT real.',
+                    confirmButtonColor: '#1E6181',
+                });
+                return;
+            }
+        }
+
+        try {
+            const existe = await verificarDocumentoUnico(numero);
+            
+            if (existe) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Numero Documento duplicado',
+                    text: `El empleado con número ${numero} ya se encuentra ingresado en el sistema.`,
+                    confirmButtonColor: '#1E6181',
+                    width: '400px'
+                });
+                form.numeroDocumentoEmpleado = '';
+            }
+        } catch (error) {
+            console.error("No se pudo verificar el documento.");
+        }
     };
 
     const handleSubmit = () => {
@@ -51,7 +87,7 @@
             { campo: form.idTipoSexo, nombre: 'Tipo de Sexo'},
             { campo: form.idTipoEstadoCivil, nombre: 'Estado Civil'},
             { campo: form.fechaNacimiento, nombre: 'Fecha de Nacimiento'},
-            { campo: form.telefonoParticular, nombre: 'TelefonoParticular Particular'},
+            { campo: form.telefonoParticular, nombre: 'Telefono Particular'},
             { campo: form.fechaIngresoCompania, nombre: 'Fecha Ingreso Compañia'},
             { campo: form.idTipoFormaPago, nombre: 'Forma de Pago'},
             { campo: form.idTipoPeriodoPago, nombre: 'Periodo de Pago'},
@@ -161,6 +197,20 @@
         });
     };
 
+    const formatearTelefono = (event) => {
+        let valor = event.target.value;
+
+        if (!valor.startsWith('+569')) {
+            valor = '+569';
+        }
+
+        const prefijo = '+569';
+        let resto = valor.substring(4); 
+        resto = resto.replace(/\D/g, '');
+        resto = resto.substring(0, 8);
+        form.telefonoParticular = prefijo + resto;
+    };
+
     watch(() => form.idPlanPrevisional, (nuevoValor) => {
         if (nuevoValor !== 2) {
             form.planIsapreUf = 0;
@@ -195,6 +245,16 @@
             form.idTipoRecinto = 2;
         } else {
             form.idTipoRecinto = null; 
+        }
+    });
+
+    const tiposCuentaFiltrados = computed(() => {
+        const bancoSeleccionado = Number(form.idTipoBanco);
+        
+        if (bancoSeleccionado === 6) {
+            return listaTiposCuenta.value;
+        } else {
+            return listaTiposCuenta.value.filter(cuenta => cuenta.idTipoCuenta !== 4);
         }
     });
     
@@ -245,6 +305,7 @@
                         <input 
                             type="text" 
                             v-model="form.numeroDocumentoEmpleado" 
+                            @blur="validarNumeroDocumentoExistente"
                             class="form-control form-control-sm" 
                             :placeholder="form.idTipoDocumentoEmpleado === 1 ? '12.345.678-9' : 'Ingrese número'" 
                             :maxlength="form.idTipoDocumentoEmpleado === 1 ? 12 : 20"
@@ -287,7 +348,15 @@
                     </div>
                     <div class="col-sm-6 col-lg-3">
                         <label class="small">Teléfono Particular<strong class="text-danger">*</strong></label>
-                        <input type="number" v-model="form.telefonoParticular" class="form-control form-control-sm" required>
+                        <input 
+                            type="text" 
+                            v-model="form.telefonoParticular" 
+                            class="form-control form-control-sm" 
+                            placeholder="+56912345678"
+                            @input="formatearTelefono"
+                            maxlength="12"
+                            required
+                        >
                     </div>
                     <div class="col-sm-6 col-lg-3">
                         <label class="small">Email Particular</label>
@@ -333,7 +402,7 @@
                         <label class="small">Tipo de Cuenta <strong class="text-danger">*</strong></label>
                         <select v-model="form.idTipoCuenta" class="form-control form-control-sm">
                             <option value="">Seleccionar...</option>
-                            <option v-for="cuenta in listaTiposCuenta" :key="cuenta.idTipoCuenta" :value="cuenta.idTipoCuenta">
+                            <option v-for="cuenta in tiposCuentaFiltrados" :key="cuenta.idTipoCuenta" :value="cuenta.idTipoCuenta">
                                 {{ cuenta.tipoCuenta }}
                             </option>
                         </select>

@@ -5,7 +5,6 @@ const ENDPOINT_EMPLEADOS = '/empleados';
 export const obtenerEmpleados = async () => {
     try {
         const response = await api.get(ENDPOINT_EMPLEADOS);
-        console.log("empleados: ", response);
         return response.data;
     } catch (error) {
         console.error("Error al obtener empleados:", error.response?.data || error.message);
@@ -50,5 +49,15 @@ export const eliminarEmpleado = async (id) => {
     } catch (error) {
         console.error(`Error al eliminar empleado ${id}:`, error.response?.data || error.message);
         throw error.response?.data || error;
+    }
+};
+
+export const verificarDocumentoUnico = async (numeroDocumentoEmpleado) => {
+    try {
+        const response = await api.get(`${ENDPOINT_EMPLEADOS}/buscarNumeroDocumentoExistente/${numeroDocumentoEmpleado}`);
+        return response.data.existe; 
+    } catch (error) {
+        console.error("Error al validar documento:", error);
+        return false;
     }
 };

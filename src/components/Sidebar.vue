@@ -228,6 +228,10 @@
                                 <span class="guion mr-2">-</span>
                                 <span class="link-text">Tipo Periodo Pago</span>
                             </router-link>
+                            <router-link to="/tarifario" @click="handleNavigation" class="nav-link sub-item" active-class="active">
+                                <span class="guion mr-2">-</span>
+                                <span class="link-text">Tarifario</span>
+                            </router-link>
                         </div>
                     </div>
                     <div class="submenu-container">

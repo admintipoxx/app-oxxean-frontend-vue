@@ -150,7 +150,7 @@ const exportExcel = () => {
                   :placeholder="col.label"
                 />
               </th>
-              <th v-if="$slots.actions" class="text-right align-middle" style="width: 120px;">
+              <th v-if="$slots.actions" class="text-center" style="width: 110px;">
                 <span class="px-2 font-weight-bold" style="font-size: 0.75rem; text-transform: uppercase;">Acciones</span>
               </th>
             </tr>
