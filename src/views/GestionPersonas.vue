@@ -2,6 +2,7 @@
   import { ref, onMounted } from 'vue';
   import DataTableComponents from '@/utils/DataTableComponents.vue';
   import { obtenerEmpleados } from '@/api/empleadoApi';
+import ModalEditarTipoEstadoEmpleado from '@/components/GestionPersonas/EmpleadosEventuales/ModalEditarTipoEstadoEmpleado.vue';
 
   const userColumns = [
     { key: 'numeroDocumentoEmpleado', label: 'N° Doc', width: '10%' },
@@ -14,6 +15,9 @@
 
   const users = ref([]);
   const loadingUsers = ref(true);
+  
+  const showModalEstado = ref(false);
+  const empleadoSeleccionado = ref(null);
 
   const fetchEmpleados = async () => {
     loadingUsers.value = true;
@@ -25,7 +29,7 @@
         empresaNombre: emp.datosOrganizacionEmpleado?.empresa?.nombreEmpresa || 'N/A',
         tipoLabor: emp.informacionLaboralEmpleado?.tipoLabor?.tipoLabor || 'N/A',
         jefaturaNombre: emp.datosOrganizacionEmpleado?.user?.nombreUsuario || 'Sin asignar',
-        idEstado: emp.tipoEstadoEmpleado.idTipoEstadoEmpleado, 
+        idTipoEstadoEmpleado: emp.tipoEstadoEmpleado.idTipoEstadoEmpleado, 
         textoEstado: emp.tipoEstadoEmpleado?.tipoEstadoEmpleado || 'N/A'
       }));
     } catch (error) {
@@ -33,6 +37,11 @@
     } finally {
       loadingUsers.value = false;
     }
+  };
+  
+  const prepararCambioEstado = (empleado) => {
+    empleadoSeleccionado.value = empleado;
+    showModalEstado.value = true;
   };
 
   onMounted(fetchEmpleados);
@@ -51,21 +60,20 @@
       <template #cell-status="{ item }">
         <div class="d-flex align-items-center font-weight-bold"
           :class="{ 
-            'text-warning': item.idEstado === 1, 
-            'text-danger': item.idEstado === 2, 
-            'text-success': item.idEstado === 3
+            'text-warning': item.idTipoEstadoEmpleado === 1, 
+            'text-danger': item.idTipoEstadoEmpleado === 2, 
+            'text-success': item.idTipoEstadoEmpleado === 3
           }"
           style="font-size: 0.9rem;"
         >
-          <i v-if="item.idEstado === 1" class="fa-solid fa-ban mr-2"></i>
-          <i v-else-if="item.idEstado === 2" class="fa-solid fa-circle-xmark mr-2"></i>
-          <i v-else-if="item.idEstado === 3" class="fa-regular fa-circle-check mr-2"></i>
-          
+          <i v-if="item.idTipoEstadoEmpleado === 1" class="fa-solid fa-ban mr-2"></i>
+          <i v-else-if="item.idTipoEstadoEmpleado === 2" class="fa-solid fa-circle-xmark mr-2"></i>
+          <i v-else-if="item.idTipoEstadoEmpleado === 3" class="fa-regular fa-circle-check mr-2"></i>
           <span>{{ item.textoEstado }}</span>
         </div>
       </template>
       <template #actions="{ item }">
-        <button class="btn btn-sm btn-light border text-oxxean-primary mr-1 shadow-sm">
+        <button class="btn btn-sm btn-light border text-oxxean-primary mr-1 shadow-sm" @click="prepararCambioEstado(item)" title="Cambiar Estado de Seguridad">
           <i class="fa-solid fa-user-lock"></i>
         </button>
         <button class="btn btn-sm btn-light border text-oxxean-primary mr-1 shadow-sm" @click="$router.push({ name: 'ActualizarFichaEmpleado', params: { idEmpleado: item.idEmpleado } })">
@@ -76,6 +84,12 @@
         </button>
       </template>
     </DataTableComponents>
+    <ModalEditarTipoEstadoEmpleado
+      :show="showModalEstado"
+      :empleado="empleadoSeleccionado"
+      @close="showModalEstado = false"
+      @actualizado="fetchEmpleados" 
+    />
   </div>
 </template>
 

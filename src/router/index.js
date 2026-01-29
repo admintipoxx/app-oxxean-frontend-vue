@@ -12,12 +12,20 @@ const routes = [
     component: () => import('../views/Inicio.vue'),
     meta: {requiresAuth: true, role: [1]} 
   },
+  // Nombradas
+  {
+    path: '/crear-nombrada',
+    name: 'CrearNombradas',
+    component: () => import('../components/GestionPersonas/Nombradas/CrearNombradasView.vue'),
+    meta: {requiresAuth: true, role: [1]}
+  },
   {
     path: '/nombradas',
-    name: 'Nombradas',
+    name: 'Nombrada',
     component: () => import('../views/Nombradas.vue'),
     meta: {requiresAuth: true, role: [1]}
   },
+  // Gestion de Personas
   {
     path: '/gestion-personas',
     name: 'GestionPersonas',
@@ -36,6 +44,7 @@ const routes = [
     component: () => import('../components/GestionPersonas/EmpleadosEventuales/EditarFichaEmpleado.vue'),
     meta: { requiresAuth: true, role: [1]}
   },
+  // Mantenedores Principales
   {
     path: '/usuarios',
     name: 'Usuarios',

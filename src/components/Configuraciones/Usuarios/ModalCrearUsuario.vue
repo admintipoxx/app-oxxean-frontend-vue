@@ -96,8 +96,8 @@ const handleSubmit = async () => {
     <div class="modal-backdrop fade show"></div>
     
     <div class="modal fade show d-block" tabindex="-1" role="dialog">
-      <div class="modal-dialog modal-lg shadow-lg" role="document">
-        <div class="modal-content border-0">
+      <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content border-0 shadow-lg">
           
           <div class="modal-header bg-oxxean-primary text-white p-2">
             <h5 class="modal-title font-weight-bold ml-2">
@@ -105,56 +105,55 @@ const handleSubmit = async () => {
             </h5>
           </div>
 
-          <div class="modal-body p-4">
-            <form @submit.prevent="handleSubmit">
-              <div class="form-row">
-                <div class="form-group col-md-6">
-                  <label>Nombre de Usuario</label>
-                  <input v-model="form.nombreUsuario" type="text" class="form-control form-control-sm" placeholder="Ej: Ricardo" required>
+          <form @submit.prevent="handleSubmit">
+            <div class="modal-body">
+                <div class="form-row">
+                  <div class="form-group col-md-6">
+                    <label>Nombre de Usuario</label>
+                    <input v-model="form.nombreUsuario" type="text" class="form-control form-control-sm" placeholder="Ej: Ricardo" required>
+                  </div>
+                  <div class="form-group col-md-6">
+                    <label>Contraseña {{ isEditing ? '(Opcional)' : '' }}</label>
+                    <input 
+                      v-model="form.passwordUsuario" 
+                      type="password" 
+                      class="form-control form-control-sm" 
+                      placeholder="********" 
+                      :required="!isEditing"
+                    >
+                    <small v-if="isEditing" class="text-muted">Dejar en blanco para no cambiarla</small>
+                  </div>
                 </div>
-                <div class="form-group col-md-6">
-                  <label>Contraseña {{ isEditing ? '(Opcional)' : '' }}</label>
-                  <input 
-                    v-model="form.passwordUsuario" 
-                    type="password" 
-                    class="form-control form-control-sm" 
-                    placeholder="********" 
-                    :required="!isEditing"
-                  >
-                  <small v-if="isEditing" class="text-muted">Dejar en blanco para no cambiarla</small>
+                
+                <div class="form-row">
+                  <div class="form-group col-md-6">
+                    <label>Rol de Usuario</label>
+                    <select v-model="form.idTipoRolUsuario" class="form-control form-control-sm" required>
+                      <option v-for="rol in roles" :key="rol.idTipoRolUsuario" :value="rol.idTipoRolUsuario">
+                        {{ rol.tipoRolUsuario }}
+                      </option>
+                    </select>
+                  </div>
+                  <div class="form-group col-md-6">
+                    <label>Estado</label>
+                    <select v-model="form.status" class="form-control form-control-sm">
+                      <option :value="1">Activo</option>
+                      <option :value="0">Inactivo</option>
+                    </select>
+                  </div>
                 </div>
               </div>
-              
-              <div class="form-row">
-                <div class="form-group col-md-6">
-                  <label>Rol de Usuario</label>
-                  <select v-model="form.idTipoRolUsuario" class="form-control form-control-sm" required>
-                    <option v-for="rol in roles" :key="rol.idTipoRolUsuario" :value="rol.idTipoRolUsuario">
-                      {{ rol.tipoRolUsuario }}
-                    </option>
-                  </select>
+              <div class="modal-footer bg-light ">
+                  <button type="button" class="btn btn-sm btn-outline-secondary mr-2 btn-size-oxxean" @click="closeModal" :disabled="loading">
+                  <i class="fa-solid fa-circle-xmark"></i> Cancelar
+                  </button>
+                  <button type="submit" class="btn-sm btn-oxxean-primary btn-size-oxxean shadow-sm" :disabled="loading">
+                    <span v-if="loading" class="spinner-border spinner-border-sm mr-1"></span>
+                    <i class="fas fa-save mr-1"></i>
+                    {{ loading ? 'Procesando...' : (isEditing ? 'Guardar Cambios' : 'Crear Usuario') }}
+                  </button>
                 </div>
-                <div class="form-group col-md-6">
-                  <label>Estado</label>
-                  <select v-model="form.status" class="form-control form-control-sm">
-                    <option :value="1">Activo</option>
-                    <option :value="0">Inactivo</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="d-flex justify-content-end mt-4 border-top pt-3">
-                <button type="button" class="btn btn-sm btn-outline-secondary mr-2" @click="closeModal" :disabled="loading">
-                 <i class="fa-solid fa-circle-xmark"></i> Cancelar
-                </button>
-                <button type="submit" class="btn-sm btn-oxxean-primary bg-oxxean-primary shadow-sm" :disabled="loading">
-                  <span v-if="loading" class="spinner-border spinner-border-sm mr-1"></span>
-                  <i class="fa-solid fa-circle-check"></i>
-                  {{ loading ? 'Procesando...' : (isEditing ? 'Guardar Cambios' : 'Crear Usuario') }}
-                </button>
-              </div>
             </form>
-          </div>
         </div>
       </div>
     </div>
@@ -163,9 +162,6 @@ const handleSubmit = async () => {
 
 <style scoped>
 .modal-backdrop {
-  position: fixed;
-  top: 0; left: 0;
-  width: 100vw; height: 100vh;
   background-color: rgba(0, 0, 0, 0.5);
   z-index: 1040;
 }

@@ -61,3 +61,15 @@ export const verificarDocumentoUnico = async (numeroDocumentoEmpleado) => {
         return false;
     }
 };
+
+export const actualizarEstadoEmpleado = async (idEmpleado, idTipoEstadoEmpleado) => {
+    try {
+        const response = await api.patch(`${ENDPOINT_EMPLEADOS}/${idEmpleado}/cambiar-estado`, {
+            idTipoEstadoEmpleado: idTipoEstadoEmpleado
+        });
+        return response.data;
+    } catch (error) {
+        console.error("Error al actualizar estado del empleado:", error);
+        throw error; 
+    }
+};

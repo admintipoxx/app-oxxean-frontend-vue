@@ -5,14 +5,20 @@
     const router = useRouter();
     const emit = defineEmits(['toggle']);
     
-    // Inicia en false para que el menú esté expandido por defecto
     const isCollapsed = ref(true); 
 
     const openMenus = ref({
         colaboradores: false,
+        nombradas: false,
         mantenedores: false,
-        finanzas: false 
+        datosColaborador: false,
+        finanzas: false,
+        prevision: false,
+        organizacion: false,
+        otros: false
     });
+
+    const mainMenus = ['colaboradores', 'nombradas', 'mantenedores'];
 
     const toggleSidebar = () => {
         isCollapsed.value = !isCollapsed.value;
@@ -27,29 +33,21 @@
             isCollapsed.value = false;
             emit('toggle', isCollapsed.value);
         }
-
-        // Lógica: Si abrimos un menú principal, cerramos el otro principal.
-        // Pero si abrimos 'finanzas', NO cerramos 'mantenedores' porque es su padre.
-        if (menu === 'colaboradores' || menu === 'mantenedores') {
-            if (menu === 'colaboradores') openMenus.value.mantenedores = false;
-            if (menu === 'mantenedores') openMenus.value.colaboradores = false;
+        if (mainMenus.includes(menu)) {
+            mainMenus.forEach(m => {
+                if (m !== menu) openMenus.value[m] = false;
+            });
         }
         
         openMenus.value[menu] = !openMenus.value[menu];
     };
 
-    // Al navegar, ya no colapsamos el sidebar (mantenemos el estado)
     const handleNavigation = () => {
         emit('toggle', isCollapsed.value);
     };
 
     const closeAllSubmenus = () => {
         Object.keys(openMenus.value).forEach(key => openMenus.value[key] = false);
-    };
-
-    const handleLogout = () => {
-        localStorage.clear();
-        router.push('/');
     };
 </script>
 
@@ -84,10 +82,23 @@
                 </div>
             </div>
 
-            <router-link to="/nombradas" @click="handleNavigation" class="nav-link mb-1" title="Nombradas" active-class="active">
-                <span class="icon"><i class="fa-solid fa-file-circle-check"></i></span>
-                <span v-if="!isCollapsed" class="link-text">Nombradas</span>
-            </router-link>
+            <div class="submenu-container">
+                <div @click="toggleSubmenu('nombradas')" class="nav-link mb-1 cursor-pointer" :class="{'submenu-active': openMenus.nombradas && !isCollapsed}">
+                    <span class="icon"><i class="fa-solid fa-file-circle-check"></i></span>
+                    <span v-if="!isCollapsed" class="link-text flex-grow-1">Nombradas</span>
+                    <i v-if="!isCollapsed" class="fas fa-chevron-right arrow" :class="{'rotate': openMenus.nombradas}"></i>
+                </div>
+                <div v-if="openMenus.nombradas && !isCollapsed" class="submenu-items">
+                     <router-link to="/crear-nombrada" @click="handleNavigation" class="nav-link sub-item" active-class="active">
+                        <span class="guion mr-2">-</span>
+                        <span class="link-text">Crear Nomina</span>
+                    </router-link>
+                     <router-link to="/nombradas" @click="handleNavigation" class="nav-link sub-item" active-class="active">
+                        <span class="guion mr-2">-</span>
+                        <span class="link-text">Lista Nombradas</span>
+                    </router-link>
+                </div>
+            </div>
 
             <div class="submenu-container">
                 <div @click="toggleSubmenu('mantenedores')" class="nav-link mb-1 cursor-pointer" :class="{'submenu-active': openMenus.mantenedores && !isCollapsed}">
