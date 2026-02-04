@@ -2,7 +2,8 @@
   import { ref, onMounted } from 'vue';
   import DataTableComponents from '@/utils/DataTableComponents.vue';
   import { obtenerEmpleados } from '@/api/empleadoApi';
-import ModalEditarTipoEstadoEmpleado from '@/components/GestionPersonas/EmpleadosEventuales/ModalEditarTipoEstadoEmpleado.vue';
+  import ModalEditarTipoEstadoEmpleado from '@/components/GestionPersonas/EmpleadosEventuales/ModalEditarTipoEstadoEmpleado.vue';
+  import ModalFotoEmpleado from '@/components/GestionPersonas/EmpleadosEventuales/ModalFotoEmpleado.vue';
 
   const userColumns = [
     { key: 'numeroDocumentoEmpleado', label: 'N° Doc', width: '10%' },
@@ -18,6 +19,12 @@ import ModalEditarTipoEstadoEmpleado from '@/components/GestionPersonas/Empleado
   
   const showModalEstado = ref(false);
   const empleadoSeleccionado = ref(null);
+  const showModalFoto = ref(false);
+
+  const prepararCambioFoto = (empleado) => {
+    empleadoSeleccionado.value = empleado;
+    showModalFoto.value = true;
+  };
 
   const fetchEmpleados = async () => {
     loadingUsers.value = true;
@@ -79,6 +86,9 @@ import ModalEditarTipoEstadoEmpleado from '@/components/GestionPersonas/Empleado
         <button class="btn btn-sm btn-light border text-oxxean-primary mr-1 shadow-sm" @click="$router.push({ name: 'ActualizarFichaEmpleado', params: { idEmpleado: item.idEmpleado } })">
           <i class="fas fa-edit"></i>
         </button>
+        <button class="btn btn-sm btn-light border text-oxxean-primary mr-1 shadow-sm" @click="prepararCambioFoto(item)" title="Cambiar Foto">
+          <i class="fa-solid fa-camera"></i>
+        </button>
         <button class="btn btn-sm btn-light border text-oxxean-primary shadow-sm">
           <i class="fa-solid fa-trash-can"></i>
         </button>
@@ -88,6 +98,12 @@ import ModalEditarTipoEstadoEmpleado from '@/components/GestionPersonas/Empleado
       :show="showModalEstado"
       :empleado="empleadoSeleccionado"
       @close="showModalEstado = false"
+      @actualizado="fetchEmpleados" 
+    />
+    <ModalFotoEmpleado
+      :show="showModalFoto"
+      :empleado="empleadoSeleccionado"
+      @close="showModalFoto = false"
       @actualizado="fetchEmpleados" 
     />
   </div>

@@ -1,7 +1,7 @@
 <script setup>
     import { ref, watch, onMounted } from 'vue';
     import { actualizarEstadoEmpleado } from '@/api/empleadoApi';
-    import { obtenerTiposEstadoEmpleado } from '@/api/tipoEstadoEmpleadoApi'; // Importamos el nuevo API
+    import { obtenerTiposEstadoEmpleado } from '@/api/tipoEstadoEmpleadoApi'; 
     import Swal from 'sweetalert2';
 
     const props = defineProps({
@@ -11,12 +11,11 @@
 
     const emit = defineEmits(['close', 'actualizado']);
 
-    const selectedEstado = ref(null);
-    const estados = ref([]); // Lista para almacenar los tipos desde el back
+    const selectedEstado = ref();
+    const estados = ref([]);
     const enviando = ref(false);
     const cargandoEstados = ref(false);
 
-    // Cargar la lista de estados desde el backend
     const cargarListaEstados = async () => {
         cargandoEstados.value = true;
         try {
@@ -29,14 +28,11 @@
         }
     };
 
-    // Llamamos a la carga cuando se monta el componente
     onMounted(cargarListaEstados);
 
-    // Sincronizar el estado del empleado seleccionado
     watch(() => props.empleado, (newVal) => {
         if (newVal) {
-            // Nota: Usamos idEstado que es como viene mapeado en tu fetchEmpleados del padre
-            selectedEstado.value = newVal.idEstado;
+            selectedEstado.value = newVal.idTipoEstadoEmpleado;
         }
     }, { immediate: true });
 
@@ -74,14 +70,14 @@
                     <h5 class="modal-title ml-2">Actualizar Estado: {{ empleado?.nombreCompleto }}</h5>
                 </div>
                 <div class="modal-body ">
-                    <label class="font-weight-bold text-secondary">Seleccione el nuevo estado:</label>
+                    <label class="font-weight-bold text-secondary small">Seleccione el nuevo estado:</label>
                     
                     <div v-if="cargandoEstados" class="text-center p-2">
                         <i class="fas fa-spinner fa-spin mr-2"></i> Cargando opciones...
                     </div>
 
                     <select v-else v-model="selectedEstado" class="form-control custom-select">
-                        <option :value="null" disabled>-- Seleccione un estado --</option>
+                        <option value="" disabled>-- Seleccione un estado --</option>
                         <option 
                             v-for="estado in estados" 
                             :key="estado.idTipoEstadoEmpleado" 
@@ -97,7 +93,7 @@
                         class="btn btn-sm btn-outline-secondary mr-2 btn-size-oxxean" 
                         @click="$emit('close')"
                     >
-                        <i class="fa-solid fa-circle-xmark"></i> 
+                        <i class="fa-solid fa-circle-xmark mr-1"></i> 
                         Cancelar
                     </button>
                     <button 

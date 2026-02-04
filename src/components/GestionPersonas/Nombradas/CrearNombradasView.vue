@@ -4,8 +4,8 @@
     import DataTableComponents from '@/utils/DataTableComponents.vue';
     import Swal from 'sweetalert2';
     import ModalContratoEmpleado from './ModalContratoEmpleado.vue';
+    import { formatCurrency } from '@/utils/formatoCLP';
 
-    // --- ESTADO ---
     const empleadosDisponibles = ref([]);
     const nominaSeleccionada = ref([]);
     const loading = ref(true);
@@ -13,7 +13,7 @@
 
     const columnsDisponibles = [
         { key: 'selection', label: '', width: '5%' }, 
-        { key: 'numeroDocumentoEmpleado', label: 'N° Doc', width: '15%' },
+        { key: 'numeroDocumentoEmpleado', label: 'N° Doc', width: '13%' },
         { key: 'nombreCompleto', label: 'Nombre', width: '30%' },
         { key: 'tipoLabor', label: 'Labor', width: '20%' },
         { key: 'status', label: 'Estado', width: '15%' }
@@ -26,18 +26,25 @@
         { key: 'actions', label: '', width: '10%' }
     ];
 
-    // --- LÓGICA ---
     const fetchEmpleados = async () => {
         loading.value = true;
         try {
             const data = await obtenerEmpleados();
-            empleadosDisponibles.value = data.map(emp => ({
+            console.log(data)
+            empleadosDisponibles.value = data.map(emp => {
+            const listaTarifarios = emp.informacionLaboralEmpleado?.tipoLabor?.tarifarios;
+            const sueldoBase = (listaTarifarios && listaTarifarios.length > 0) 
+                ? listaTarifarios[0].sueldoBaseTarifario 
+                : 0;
+            return {
                 ...emp,
                 nombreCompleto: `${emp.nombreEmpleado} ${emp.primerApellidoEmpleado} ${emp.segundoApellidoEmpleado || ''}`,
                 tipoLabor: emp.informacionLaboralEmpleado?.tipoLabor?.tipoLabor || 'N/A',
+                sueldoBaseTarifario: sueldoBase, 
                 idTipoEstadoEmpleado: emp.tipoEstadoEmpleado?.idTipoEstadoEmpleado,
                 tipoEstadoEmpleado: emp.tipoEstadoEmpleado?.tipoEstadoEmpleado || 'N/A'
-            }));
+            };
+        });
         } catch (error) {
             console.error("Error cargando empleados:", error);
         } finally {
@@ -73,7 +80,6 @@
         Swal.fire('¡Éxito!', 'Nombrada creada correctamente', 'success');
     };
 
-    // --- LÓGICA MODAL CONTRATO ---
     const showModalContrato = ref(false);
     const contratoData = ref(null);
 
@@ -130,6 +136,11 @@
             :title="item.idTipoEstadoEmpleado !== 3 ? 'Solo empleados en estado Activo pueden ser seleccionados' : ''"
           >
         </template>
+        <template #cell-sueldoBaseTarifario="{ item }">
+          <div class="text-right font-weight-bold text-dark">
+            {{ formatCurrency(item.sueldoBaseTarifario) }}
+          </div>
+        </template>
 
         <template #cell-status="{ item }">
           <span class="d-flex align-items-center font-weight-bold" :class="{'text-success': item.idTipoEstadoEmpleado === 3, 'text-warning': item.idTipoEstadoEmpleado === 1, 'text-danger': item.idTipoEstadoEmpleado === 2}">
@@ -157,7 +168,7 @@
       >
         <template #actions="{ item }">
             <button 
-                class="btn btn-sm btn-light border text-info mr-1 shadow-sm" 
+                class="btn btn-sm btn-light border text-oxxean-primary mr-1 shadow-sm" 
                 @click="verContrato(item)"
                 title="Ver Contrato Digital"
             >
@@ -193,13 +204,13 @@
 </template>
 
 <style scoped>
-.custom-checkbox {
-  width: 18px;
-  height: 18px;
-  cursor: pointer;
-}
-.custom-checkbox:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
-}
+  .custom-checkbox {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+  }
+  .custom-checkbox:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
 </style>

@@ -17,11 +17,11 @@ const selectedId = ref(null);
 
 // Columnas de la tabla principal
 const columns = [
-    { key: 'descripcionTipoLaborTarifario', label: 'Tarifario', width: '20%'},
+    { key: 'descripcionTipoLaborTarifario', label: 'Tarifario', width: '30%'},
     { key: 'tipoLaborNombre', label: 'Labor', width: '20%' },
-    { key: 'sueldoBaseTarifario', label: 'Sueldo Base', width: '15%' },
-    { key: 'totalHaberesTarifario', label: 'Total Haberes', width: '15%' },
-    { key: 'totalLiquidacionPago', label: 'Líquido', width: '15%' }
+    { key: 'sueldoBaseTarifario', label: 'Sueldo Base', width: '13%' },
+    { key: 'totalHaberesTarifario', label: 'Total Haberes', width: '13%' },
+    { key: 'totalLiquidacionPago', label: 'Líquido', width: '13%' }
 ];
 
 const form = reactive({

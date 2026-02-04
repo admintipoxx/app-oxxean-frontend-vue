@@ -30,11 +30,12 @@
     const fechaCreacion = ref('')
     const modificadoPor = ref('')
     const fechaModificado = ref('')
+    const fotoEmpleado= ref('')
 
     const form = reactive({
         idUsuario: usuarioStore.idUsuario,
         nombreEmpleado: '', primerApellidoEmpleado: '', segundoApellidoEmpleado: '', idTipoDocumentoEmpleado: '', numeroDocumentoEmpleado: '',
-        idPaisNacimiento: '', idTipoSexo: '', idTipoEstadoCivil: '', fechaNacimiento: '', telefonoParticular: '', emailParticular: '',
+        idPaisNacimiento: '', idTipoSexo: '', idTipoEstadoCivil: '', fechaNacimiento: '', telefonoParticular: '', emailParticular: '', fotoEmpleado: '',
         fechaIngresoCompania: '', idTipoFormaPago: '', idTipoPeriodoPago: 2, idTipoBanco: '', idTipoCuenta: '', numeroCuentaDatosPagoEmpleado: '',
         idTipoRegimenPrevisional: '', idTipoFondoCotizacion: '', idPlanPrevisional: '', idTipoAfc: '',
         planIsapreUf: 0, planIsaprePesos: 0, planIsaprePorcentual: 0, idTipoEstadoApv: 1,
@@ -61,6 +62,7 @@
             modificadoPor.value = modificadorObj ? `${modificadorObj.nombreUsuario}` : '';
             fechaCreacion.value = data.fechaCreacion;
             fechaModificado.value = data.fechaModificado || '';
+            fotoEmpleado.value = data.fotoEmpleado || '';
 
             if (data.datosPagoEmpleado) {
                 const pago = data.datosPagoEmpleado;
@@ -215,96 +217,104 @@
         <div class="step-content">
             <div class="animate-fade-in">
                 <h6> Datos Colaborador</h6>
-                <div class="form-row px-3">
-                    <div class="col-sm-6 col-lg-3">
-                        <label class="small">Nombre <strong class="text-danger">*</strong></label>
-                        <input type="text" v-model="form.nombreEmpleado" class="form-control form-control-sm" required>
+                <div class="form-row">
+                    <div class="col-sm-3 text-center">
+                        <img width="200px" :src="(fotoEmpleado ? `http://localhost:3000${fotoEmpleado}` : '/images/foto-preterminada.png')" alt="">
                     </div>
-                    <div class="col-sm-6 col-lg-3">
-                        <label class="small">Primer Apellido <strong class="text-danger">*</strong></label>
-                        <input type="text" v-model="form.primerApellidoEmpleado" class="form-control form-control-sm" required>
-                    </div>
-                    <div class="col-sm-6 col-lg-3">
-                        <label class="small">Segundo Apellido</label>
-                        <input type="text" v-model="form.segundoApellidoEmpleado" class="form-control form-control-sm">
-                    </div>
-                    <div class="col-sm-6 col-lg-3">
-                        <label class="small">Tipo de Documento <strong class="text-danger">*</strong></label>
-                        <select v-model="form.idTipoDocumentoEmpleado" class="form-control form-control-sm" disabled>
-                            <option value="">Seleccionar...</option>
-                            <option v-for="item in tiposDocumento" :key="item.idTipoDocumento" :value="item.idTipoDocumento">
-                                {{ item.tipoDocumento }}
-                            </option>
-                        </select>
-                    </div>
-                </div>
+                    <div class="col-sm-9">
+                        <div class="form-row px-3">
+                            <div class="col-sm-6 col-lg-4">
+                                <label class="small">Nombre <strong class="text-danger">*</strong></label>
+                                <input type="text" v-model="form.nombreEmpleado" class="form-control form-control-sm" required>
+                            </div>
+                            <div class="col-sm-6 col-lg-4">
+                                <label class="small">Primer Apellido <strong class="text-danger">*</strong></label>
+                                <input type="text" v-model="form.primerApellidoEmpleado" class="form-control form-control-sm" required>
+                            </div>
+                            <div class="col-sm-6 col-lg-4">
+                                <label class="small">Segundo Apellido</label>
+                                <input type="text" v-model="form.segundoApellidoEmpleado" class="form-control form-control-sm">
+                            </div>
+                        </div>  
+                        <div class="form-row mt-2 px-3">
+                            <div class="col-sm-6 col-lg-4">
+                                <label class="small">Tipo de Documento <strong class="text-danger">*</strong></label>
+                                <select v-model="form.idTipoDocumentoEmpleado" class="form-control form-control-sm" disabled>
+                                    <option value="">Seleccionar...</option>
+                                    <option v-for="item in tiposDocumento" :key="item.idTipoDocumento" :value="item.idTipoDocumento">
+                                        {{ item.tipoDocumento }}
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="col-sm-6 col-lg-4">
+                                <label class="small">Numero de Documento <strong class="text-danger">*</strong></label>
+                                <input 
+                                    type="text" 
+                                    v-model="form.numeroDocumentoEmpleado" 
+                                    class="form-control form-control-sm" 
+                                    :placeholder="form.idTipoDocumentoEmpleado === 1 ? '12.345.678-9' : 'Ingrese número'" 
+                                    :maxlength="form.idTipoDocumentoEmpleado === 1 ? 12 : 20"
+                                    disabled
+                                    required 
+                                >
+                            </div>
+                            <div class="col-sm-6 col-lg-4">
+                                <label class="small">Pais Nacimiento <strong class="text-danger">*</strong></label>
+                                <select v-model="form.idPaisNacimiento" class="form-control form-control-sm" required>
+                                    <option value="">Seleccionar...</option>
+                                    <option v-for="pais in listaPaises" :key="pais.idPais" :value="pais.idPais">
+                                        {{ pais.nombrePais }}
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
 
-                <div class="form-row mt-2 px-3">
-                    <div class="col-sm-6 col-lg-3">
-                        <label class="small">Numero de Documento <strong class="text-danger">*</strong></label>
-                        <input 
-                            type="text" 
-                            v-model="form.numeroDocumentoEmpleado" 
-                            class="form-control form-control-sm" 
-                            :placeholder="form.idTipoDocumentoEmpleado === 1 ? '12.345.678-9' : 'Ingrese número'" 
-                            :maxlength="form.idTipoDocumentoEmpleado === 1 ? 12 : 20"
-                            disabled
-                            required 
-                        >
-                    </div>
-                    <div class="col-sm-6 col-lg-3">
-                        <label class="small">Pais Nacimiento <strong class="text-danger">*</strong></label>
-                        <select v-model="form.idPaisNacimiento" class="form-control form-control-sm" required>
-                            <option value="">Seleccionar...</option>
-                            <option v-for="pais in listaPaises" :key="pais.idPais" :value="pais.idPais">
-                                {{ pais.nombrePais }}
-                            </option>
-                        </select>
-                    </div>
-                    <div class="col-sm-6 col-lg-3">
-                        <label class="small">Sexo <strong class="text-danger">*</strong></label>
-                        <select v-model="form.idTipoSexo" class="form-control form-control-sm" required>
-                            <option value="">Seleccionar...</option>
-                            <option v-for="sexo in listaSexos" :key="sexo.idTipoSexo" :value="sexo.idTipoSexo">
-                                {{ sexo.tipoSexo }}
-                            </option>
-                        </select>
-                    </div>
-                    <div class="col-sm-6 col-lg-3">
-                        <label class="small">Estado Civil <strong class="text-danger">*</strong></label>
-                        <select v-model="form.idTipoEstadoCivil" class="form-control form-control-sm" required>
-                            <option value="">Seleccionar...</option>
-                            <option v-for="estado in listaEstadosCiviles"  :key="estado.idTipoEstadoCivil" :value="estado.idTipoEstadoCivil">
-                                {{ estado.tipoEstadoCivil }}
-                            </option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="form-row mt-2 px-3">
-                    <div class="col-sm-6 col-lg-3">
-                        <label class="small">Fecha de Nacimiento <strong class="text-danger">*</strong></label>
-                        <input type="date" v-model="form.fechaNacimiento" class="form-control form-control-sm" required>
-                    </div>
-                    <div class="col-sm-6 col-lg-3">
-                        <label class="small">Teléfono Particular<strong class="text-danger">*</strong></label>
-                        <input 
-                            type="text" 
-                            v-model="form.telefonoParticular" 
-                            class="form-control form-control-sm" 
-                            placeholder="+56912345678"
-                            @input="formatearTelefono"
-                            maxlength="12"
-                            required
-                        >
-                    </div>
-                    <div class="col-sm-6 col-lg-3">
-                        <label class="small">Email Particular</label>
-                        <input type="email" v-model="form.emailParticular" class="form-control form-control-sm">
-                    </div>
-                    <div class="col-sm-6 col-lg-3">
-                        <label class="small">Fecha Ingreso Compañía <strong class="text-danger">*</strong></label>
-                        <input type="date" v-model="form.fechaIngresoCompania" class="form-control form-control-sm">
+                        <div class="form-row mt-2 px-3">
+                             <div class="col-sm-6 col-lg-4">
+                                <label class="small">Sexo <strong class="text-danger">*</strong></label>
+                                <select v-model="form.idTipoSexo" class="form-control form-control-sm" required>
+                                    <option value="">Seleccionar...</option>
+                                    <option v-for="sexo in listaSexos" :key="sexo.idTipoSexo" :value="sexo.idTipoSexo">
+                                        {{ sexo.tipoSexo }}
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="col-sm-6 col-lg-4">
+                                <label class="small">Estado Civil <strong class="text-danger">*</strong></label>
+                                <select v-model="form.idTipoEstadoCivil" class="form-control form-control-sm" required>
+                                    <option value="">Seleccionar...</option>
+                                    <option v-for="estado in listaEstadosCiviles"  :key="estado.idTipoEstadoCivil" :value="estado.idTipoEstadoCivil">
+                                        {{ estado.tipoEstadoCivil }}
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="col-sm-6 col-lg-4">
+                                <label class="small">Fecha de Nacimiento <strong class="text-danger">*</strong></label>
+                                <input type="date" v-model="form.fechaNacimiento" class="form-control form-control-sm" required>
+                            </div>
+                        </div>
+                        <div class="form-row mt-2 px-3">
+                            <div class="col-sm-6 col-lg-4">
+                                <label class="small">Teléfono Particular<strong class="text-danger">*</strong></label>
+                                <input 
+                                    type="text" 
+                                    v-model="form.telefonoParticular" 
+                                    class="form-control form-control-sm" 
+                                    placeholder="+56912345678"
+                                    @input="formatearTelefono"
+                                    maxlength="12"
+                                    required
+                                >
+                            </div>
+                            <div class="col-sm-6 col-lg-4">
+                                <label class="small">Email Particular</label>
+                                <input type="email" v-model="form.emailParticular" class="form-control form-control-sm">
+                            </div>
+                            <div class="col-sm-6 col-lg-4">
+                                <label class="small">Fecha Ingreso Compañía <strong class="text-danger">*</strong></label>
+                                <input type="date" v-model="form.fechaIngresoCompania" class="form-control form-control-sm">
+                            </div>
+                        </div>
                     </div>
                 </div>
 

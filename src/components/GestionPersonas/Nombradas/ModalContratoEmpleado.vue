@@ -80,9 +80,6 @@ const imprimirContrato = () => {
           
           <div class="modal-header bg-oxxean-primary text-white p-2">
             <h5 class="modal-title font-weight-bold ml-2">Previsualización de Contrato</h5>
-            <button type="button" class="close text-white" @click="$emit('close')">
-              <span>&times;</span>
-            </button>
           </div>
 
           <div class="modal-body bg-light p-4" v-if="data">
@@ -210,8 +207,8 @@ const imprimirContrato = () => {
             <button type="button" class="btn btn-sm btn-outline-secondary btn-size-oxxean" @click="$emit('close')">
               <i class="fa-solid fa-circle-xmark mr-1"></i> Cerrar
             </button>
-            <button type="button" class="btn btn-sm btn-oxxean-primary btn-size-oxxean shadow-sm" @click="imprimirContrato">
-              <i class="fas fa-print mr-1"></i> Imprimir Contrato
+            <button type="button" class="btn-oxxean-primary btn-size-oxxean btn-sm shadow-sm" @click="imprimirContrato">
+              <i class="fas fa-print mr-1"></i> Imprimir
             </button>
           </div>
         </div>

@@ -73,3 +73,20 @@ export const actualizarEstadoEmpleado = async (idEmpleado, idTipoEstadoEmpleado)
         throw error; 
     }
 };
+
+export const actualizarFotoEmpleado = async (id, archivo) => {
+    try {
+        const formData = new FormData();
+        formData.append('foto', archivo);
+
+        const response = await api.patch(`${ENDPOINT_EMPLEADOS}/${id}/foto`, formData, {
+            headers: {
+                'Content-Type': 'multipart/form-data'
+            }
+        });
+        return response.data;
+    } catch (error) {
+        console.error(`Error al subir foto del empleado ${id}:`, error.response?.data || error.message);
+        throw error.response?.data || error;
+    }
+};
