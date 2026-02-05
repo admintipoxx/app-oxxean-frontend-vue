@@ -17,8 +17,8 @@ const selectedId = ref(null);
 
 // Columnas de la tabla principal
 const columns = [
-    { key: 'descripcionTipoLaborTarifario', label: 'Tarifario', width: '30%'},
-    { key: 'tipoLaborNombre', label: 'Labor', width: '20%' },
+    { key: 'descripcionTipoLaborTarifario', label: 'Tarifario', width: '20%'},
+    { key: 'tipoLaborNombre', label: 'Labor', width: '30%' },
     { key: 'sueldoBaseTarifario', label: 'Sueldo Base', width: '13%' },
     { key: 'totalHaberesTarifario', label: 'Total Haberes', width: '13%' },
     { key: 'totalLiquidacionPago', label: 'Líquido', width: '13%' }
@@ -169,6 +169,21 @@ onMounted(loadData);
         </div>
 
         <DataTableComponents :data="tarifarios" :columns="columns" :loading="loading">
+            <template #cell-sueldoBaseTarifario="{ item }">
+                <div class="font-weight-bold text-dark">
+                    {{ formatCurrency(item.sueldoBaseTarifario) }}
+                </div>
+            </template>
+            <template #cell-totalHaberesTarifario="{ item }">
+                <div class="font-weight-bold text-dark">
+                    {{ formatCurrency(item.totalHaberesTarifario) }}
+                </div>
+            </template>
+            <template #cell-totalLiquidacionPago="{ item }">
+                <div class="font-weight-bold text-dark">
+                    {{ formatCurrency(item.totalLiquidacionPago) }}
+                </div>
+            </template>
             <template #actions="{ item }">
                 <button class="btn btn-sm btn-light border text-warning mr-1" @click="openModal(item)">
                     <i class="fas fa-edit"></i>
@@ -189,7 +204,9 @@ onMounted(loadData);
                                 <th style="width: 35%;">
                                     <select v-model="form.idTipoLabor" class="form-control form-control-sm shadow-none">
                                         <option value="">Seleccionar Labor...</option>
-                                        <option v-for="tipo in tiposLabor" :key="tipo.idTipoLabor" :value="tipo.idTipoLabor">{{ tipo.tipoLabor }}</option>
+                                        <option v-for="tipo in tiposLabor" :key="tipo.idTipoLabor" :value="tipo.idTipoLabor">
+                                            {{ tipo.tipoLabor }}
+                                        </option>
                                     </select>
                                 </th>
                                 <th colspan="2">

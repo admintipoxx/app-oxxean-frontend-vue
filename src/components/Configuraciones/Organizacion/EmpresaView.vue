@@ -68,7 +68,7 @@ const cargarDatos = async () => {
 
 const abrirModalCrear = () => {
     editando.value = false;
-    formulario.value = { idEmpresa: null, nombreEmpresa: '', direccionEmpresa: '', idComuna: null, status: 1 };
+    formulario.value = { idEmpresa: null, nombreEmpresa: '', direccionEmpresa: 'S/N', idComuna: null, status: 1 };
     mostrarModal.value = true;
 };
 
