@@ -8,5 +8,24 @@ export const crearNombrada = async (data) => {
         console.error("Error al obtener Nombradas:", error.response?.data || error.message);
         throw error.response?.data || error;
     }
-    
 };
+
+export const obtenerTodasLasNombradas = async () => {
+    try {
+        const response = await api.get('/nombradas')
+        return response.data;
+    } catch (error) {
+        console.error("Error al obtener Nombradas: ", error.response?.data || error.message)
+        throw error.response?.data || error;
+    }
+}
+
+export const obtenerNombradaPorId = async () => {
+    try {
+        const response = await api.get('/nombradas')
+        return response.data;
+    } catch (error) {
+        console.error("Error al obtener Nombradas: ", error.response?.data || error.message)
+        throw error.response?.data || error;
+    }
+}

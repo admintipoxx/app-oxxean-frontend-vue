@@ -22,6 +22,7 @@ const swalConfig = {
 
 const columnas = [
     { key: 'idEmpresa', label: '#', width: '70px', align: 'center' },
+    { key: 'rutEmpresa', label: 'Rut'},
     { key: 'nombreEmpresa', label: 'Empresa', align: 'left' },
     { key: 'direccionEmpresa', label: 'Dirección', align: 'left' },
     { key: 'nombreComuna', label: 'Comuna', align: 'left' },
@@ -36,6 +37,7 @@ const editando = ref(false);
 
 const formulario = ref({
     idEmpresa: null,
+    rutEmpresa: '',
     nombreEmpresa: '',
     direccionEmpresa: '',
     idComuna: null,
@@ -76,6 +78,7 @@ const abrirModalEditar = (item) => {
     editando.value = true;
     formulario.value = { 
         idEmpresa: item.idEmpresa,
+        rutEmpresa: item.rutEmpresa,
         nombreEmpresa: item.nombreEmpresa,
         direccionEmpresa: item.direccionEmpresa,
         idComuna: item.idComuna,
@@ -85,8 +88,8 @@ const abrirModalEditar = (item) => {
 };
 
 const guardar = async () => {
-    const { nombreEmpresa, direccionEmpresa, idComuna } = formulario.value;
-    if (!nombreEmpresa.trim() || !direccionEmpresa.trim() || !idComuna) {
+    const {rutEmpresa, nombreEmpresa, direccionEmpresa, idComuna } = formulario.value;
+    if (!rutEmpresa.trim() || !nombreEmpresa.trim() || !direccionEmpresa.trim() || !idComuna) {
         Swal.fire({ ...swalConfig, icon: 'warning', title: 'Complete todos los campos' });
         return;
     }
@@ -94,6 +97,7 @@ const guardar = async () => {
     cargandoProceso.value = true;
     try {
         const payload = { 
+            rutEmpresa,
             nombreEmpresa, 
             direccionEmpresa, 
             idComuna, 
@@ -177,6 +181,10 @@ onMounted(cargarDatos);
             :loading="cargandoProceso"
             @confirm="guardar"
         >
+            <div class="form-group mb-2">
+                <label class="small font-weight-bold">Rut Empresa</label>
+                <input v-model="formulario.rutEmpresa" type="text" class="form-control form-control-sm shadow-none" placeholder="Rut Empresa...">
+            </div>
             <div class="form-group mb-2">
                 <label class="small font-weight-bold">Nombre de Empresa</label>
                 <input v-model="formulario.nombreEmpresa" type="text" class="form-control form-control-sm shadow-none" placeholder="Nombre legal...">

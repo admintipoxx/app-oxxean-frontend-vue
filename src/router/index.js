@@ -25,6 +25,11 @@ const routes = [
     component: () => import('../views/Nombradas.vue'),
     meta: {requiresAuth: true, role: [1]}
   },
+  {
+    path: '/nombradas/:idNombrada?',
+    name: 'NombradaEmpleados',
+    component: () => import('../views/Nombradas.vue')
+  },
   // Gestion de Personas
   {
     path: '/gestion-personas',

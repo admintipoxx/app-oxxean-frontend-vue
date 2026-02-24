@@ -202,7 +202,6 @@ const imprimirContrato = () => {
               </div>
             </div>
           </div>
-
           <div class="modal-footer bg-light">
             <button type="button" class="btn btn-sm btn-outline-secondary btn-size-oxxean" @click="$emit('close')">
               <i class="fa-solid fa-circle-xmark mr-1"></i> Cerrar

@@ -134,7 +134,7 @@ const exportExcel = () => {
 
     <div class="table-wrapper shadow-sm">
       <div class="table-responsive">
-        <table class="table table-striped table-hover mb-0 table-borderless fixed-layout">
+        <table class="table  table-hover mb-0  fixed-layout">
           <thead class="bg-oxxean-primary text-white">
             <tr>
               <th 
@@ -157,7 +157,7 @@ const exportExcel = () => {
           </thead>
 
           <tbody>
-            <tr v-if="loading">
+            <tr v-if="loading" class="">
               <td :colspan="columns.length + ($slots.actions ? 1 : 0)" class="status-cell text-center">
                 <div class="spinner-border text-primary" role="status"></div>
                 <div class="mt-2 text-muted font-weight-bold">Cargando datos...</div>
@@ -202,29 +202,98 @@ const exportExcel = () => {
     </div>
   </div>
 </template>
-
 <style scoped>
-.table td {padding: 8px; vertical-align: middle; }
-.fixed-layout { table-layout: fixed; width: 100%; }
-.table-wrapper { background: white; border-radius: 8px; overflow: hidden; border: 1px solid #eef2f5; }
-.bg-oxxean-primary { background-color: #1E6181 !important; }
+/* Scroll Horizontal Configuración */
+.table-responsive {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
 
-.header-filter-cell { padding: 4px !important; }
+/* Permitir que la tabla crezca según contenido */
+.dynamic-layout {
+  table-layout: auto;
+  width: 100%;
+  min-width: 100%; /* Asegura que no sea más pequeña que el contenedor */
+}
+
+.table td {
+  padding: 10px 8px;
+  vertical-align: middle;
+}
+
+.table-wrapper {
+  background: white;
+  border-radius: 8px;
+  border: 1px solid #eef2f5;
+  overflow: hidden; /* Mantiene las esquinas redondeadas */
+}
+
+.bg-oxxean-primary {
+  background-color: #1E6181 !important;
+}
+
+.header-filter-cell {
+  padding: 8px 4px !important;
+  vertical-align: middle;
+}
+
 .column-header-input {
   background-color: rgba(255, 255, 255, 0.12);
   border: 1px solid transparent;
   color: white;
   font-weight: 700;
-  font-size: 0.8rem;
-  height: 32px;
-  text-align: inherit;
+  font-size: 0.75rem;
+  height: 30px;
+  min-width: 120px; /* Evita que los filtros se achiquen demasiado */
 }
-.column-header-input::placeholder { color: rgba(255, 255, 255, 0.9); text-transform: uppercase; }
-.column-header-input:focus { background-color: white; color: #1E6181; border-color: white; box-shadow: none; }
 
-.page-link { color: #1E6181; border-radius: 4px !important; margin: 0 2px; }
-.page-item.active .page-link { background-color: #1E6181 !important; border-color: #1E6181 !important; }
+.column-header-input::placeholder {
+  color: rgba(255, 255, 255, 0.8);
+  text-transform: uppercase;
+  font-size: 0.7rem;
+}
 
-.status-cell { height: 300px; padding-top: 100px !important; }
-.text-truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.column-header-input:focus {
+  background-color: white;
+  color: #1E6181;
+  border-color: white;
+  box-shadow: none;
+}
+
+.page-link {
+  color: #1E6181;
+  border-radius: 4px !important;
+  margin: 0 2px;
+}
+
+.page-item.active .page-link {
+  background-color: #1E6181 !important;
+  border-color: #1E6181 !important;
+}
+
+.status-cell {
+  height: 250px;
+  vertical-align: middle !important;
+}
+
+/* Evita que el texto se rompa en múltiples líneas para forzar el scroll horizontal si es necesario */
+.text-nowrap {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Estilo para la barra de scroll (opcional) */
+.custom-scrollbar::-webkit-scrollbar {
+  height: 8px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #cbd5e0;
+  border-radius: 10px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: #f7fafc;
+}
 </style>

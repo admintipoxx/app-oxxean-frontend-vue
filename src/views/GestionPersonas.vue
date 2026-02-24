@@ -80,18 +80,20 @@
         </div>
       </template>
       <template #actions="{ item }">
-        <button class="btn btn-sm btn-light border text-oxxean-primary mr-1 shadow-sm" @click="prepararCambioEstado(item)" title="Cambiar Estado de Seguridad">
-          <i class="fa-solid fa-user-lock"></i>
-        </button>
-        <button class="btn btn-sm btn-light border text-oxxean-primary mr-1 shadow-sm" @click="$router.push({ name: 'ActualizarFichaEmpleado', params: { idEmpleado: item.idEmpleado } })">
-          <i class="fas fa-edit"></i>
-        </button>
-        <button class="btn btn-sm btn-light border text-oxxean-primary mr-1 shadow-sm" @click="prepararCambioFoto(item)" title="Cambiar Foto">
-          <i class="fa-solid fa-camera"></i>
-        </button>
-        <button class="btn btn-sm btn-light border text-oxxean-primary shadow-sm">
-          <i class="fa-solid fa-trash-can"></i>
-        </button>
+        <div class="d-flex flex-nowrap">
+          <button class="btn btn-sm btn-light border text-oxxean-primary mr-1 shadow-sm" @click="prepararCambioEstado(item)" title="Cambiar Estado de Seguridad">
+            <i class="fa-solid fa-user-lock"></i>
+          </button>
+          <button class="btn btn-sm btn-light border text-oxxean-primary mr-1 shadow-sm" @click="$router.push({ name: 'ActualizarFichaEmpleado', params: { idEmpleado: item.idEmpleado } })">
+            <i class="fas fa-edit"></i>
+          </button>
+          <button class="btn btn-sm btn-light border text-oxxean-primary mr-1 shadow-sm" @click="prepararCambioFoto(item)" title="Cambiar Foto">
+            <i class="fa-solid fa-camera"></i>
+          </button>
+          <button class="btn btn-sm btn-light border text-oxxean-primary shadow-sm">
+            <i class="fa-solid fa-trash-can"></i>
+          </button>
+        </div>
       </template>
     </DataTableComponents>
     <ModalEditarTipoEstadoEmpleado
