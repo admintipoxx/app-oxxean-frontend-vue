@@ -4,6 +4,7 @@
     import DataTableComponents from '@/utils/DataTableComponents.vue';
     import { obtenerTodasLasNombradas, obtenerNombradaPorId } from '@/api/nombradaApi';
     import ModalContratoEmpleado from '@/components/GestionPersonas/Nombradas/ModalContratoEmpleado.vue';
+    import { obtenerTarifarioPorIdTipoLabor } from '@/api/tarifarioApi';
 
     const route = useRoute();
     const router = useRouter();
@@ -19,7 +20,7 @@
     const nombradaActiva = ref(null); 
 
     const columnasNombrada = [
-        { key: 'idNombrada', label: 'ID'},
+        { key: 'idNombrada', label: 'ID', width: '5%'},
         { key: 'fechaCreacionFormateada', label: 'Fecha Creación' },
         { key: 'nombreEmpresa', label: 'Empresa'},
         { key: 'tipoTurno', label: 'Turno'},
@@ -36,7 +37,7 @@
         { key: 'apellidos', label: 'Apellidos'},
         { key: 'nombreCompleto', label: 'Nombre' },
         { key: 'tipoLabor', label: 'Cargo'},
-        { key: 'sueldoBaseEmpleado', label: 'Sueldo Base', },
+        { key: 'sueldoBaseTarifario', label: 'Sueldo Base', },
         { key: 'DT_rel_Lab_Id', label: 'Rel.Lab.ID DT', },
         { key: 'DT_Nombrada_Id', label: 'DT Id Nombrada'},
         { key: 'estadoFirmaContratoDigital', label: 'Firma Digital'},
@@ -78,27 +79,45 @@
             const data = Array.isArray(response) 
                 ? response.find(n => n.idNombrada == id) 
                 : response;
+            
             nombradaActiva.value = data; 
 
-            console.log(data)
-
             if (data && data.empleados) {
-                empleadosDeNombrada.value = data.empleados.map(e => ({
-                    ...e.empleado, 
-                    idEmpleado: e.empleado?.idEmpleado,
-                    idTipoEstadoEmpleado: e.empleado.tipoEstadoEmpleado.idTipoEstadoEmpleado,
-                    tipoEstadoEmpleado: e.empleado.tipoEstadoEmpleado.tipoEstadoEmpleado,
-                    numeroDocumentoEmpleado: e.empleado?.numeroDocumentoEmpleado || 'N/A',
-                    nombreCompleto: e.empleado ? `${e.empleado.nombreEmpleado}` : 'Nombres no encontrado',
-                    apellidos: e.empleado ? `${e.empleado.primerApellidoEmpleado} ${e.empleado.segundoApellidoEmpleado || ''}` : 'Apellidos encontrado',
-                    tipoLabor: e.empleado?.informacionLaboralEmpleado?.tipoLabor?.tipoLabor || 'N/A'
+                // Mapeamos los empleados y buscamos su tarifa
+                const empleadosConSueldo = await Promise.all(data.empleados.map(async (e) => {
+                    const emp = e.empleado;
+                    const idLabor = emp.informacionLaboralEmpleado?.tipoLabor?.idTipoLabor;
+                    
+                    let sueldoBase = 0;
+
+                    if (idLabor) {
+                        try {
+                            // Llamada a tu nuevo endpoint de NestJS
+                            const tarifario = await obtenerTarifarioPorIdTipoLabor(idLabor);
+                            sueldoBase = tarifario.sueldoBaseTarifario; 
+                        } catch (err) {
+                            console.warn(`Sin tarifa para labor ${idLabor}`);
+                        }
+                    }
+
+                    return {
+                        ...emp,
+                        idEmpleado: emp.idEmpleado,
+                        idTipoEstadoEmpleado: emp.tipoEstadoEmpleado?.idTipoEstadoEmpleado,
+                        tipoEstadoEmpleado: emp.tipoEstadoEmpleado?.tipoEstadoEmpleado,
+                        numeroDocumentoEmpleado: emp.numeroDocumentoEmpleado || 'N/A',
+                        nombreCompleto: emp.nombreEmpleado,
+                        apellidos: `${emp.primerApellidoEmpleado} ${emp.segundoApellidoEmpleado || ''}`,
+                        tipoLabor: emp.informacionLaboralEmpleado?.tipoLabor?.tipoLabor || 'N/A',
+                        // Agregamos el campo para la tabla
+                        sueldoBaseTarifario: sueldoBase 
+                    };
                 }));
-            } else {
-                empleadosDeNombrada.value = [];
+
+                empleadosDeNombrada.value = empleadosConSueldo;
             }
         } catch (error) {
-            console.error("Error al cargar detalle:", error);
-            empleadosDeNombrada.value = [];
+            console.error("Error:", error);
         } finally {
             loadingDetalle.value = false;
         }
@@ -128,6 +147,7 @@
 
     const seleccionarNombrada = (id) => {
         router.push({ name: 'NombradaEmpleados', params: { idNombrada: id } });
+        
     };
 
     onMounted(fetchNombradas);
@@ -136,31 +156,68 @@
 <template>
     <div class="mb-3">
         <div class="bg-white shadow m-2 rounded-lg p-3">
-            <h5 class="text-oxxean-primary font-weight-bold mb-3">Historial de Nombradas</h5>
+            <h5 class="text-oxxean-primary font-weight-bold mb-3">Nombradas</h5>
             
             <DataTableComponents 
                 :data="nombradas" 
                 :columns="columnasNombrada" 
                 :loading="loadingMaestro"
-                filterKey="tipoTurnoTexto"
+                filterKey="tipoTurno"
+                searchPlaceholder="Turno..."
             >
                 <template #actions="{ item }">
-                    <button class="btn btn-sm border text-oxxean-primary" @click="seleccionarNombrada(item.idNombrada)">
-                        <i class="fas fa-eye "></i>
-                    </button>
+                    <div class="d-flex flex-nowrap align-items-center">
+                        <button class="btn btn-sm btn-light text-oxxean-primary mr-2" @click="seleccionarNombrada(item.idNombrada)">
+                            <img src="/icons/dt.ico" width="18" alt="">
+                        </button>
+                        <button class="btn btn-sm btn-warning text-white mr-2" @click="seleccionarNombrada(item.idNombrada)">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger mr-2" @click="seleccionarNombrada(item.idNombrada)">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                        <button class="btn btn-sm btn-secondary  text-white" @click="seleccionarNombrada(item.idNombrada)">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
                 </template>
             </DataTableComponents>
         </div>
 
         <div v-if="route.params.idNombrada" class="bg-white shadow m-2 rounded-lg p-3">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <h6 class="text-oxxean-primary font-weight-bold mb-0">
-                    <i class="fas fa-users-viewfinder mr-2"></i>
-                    Colaboradores en Nombrada #{{ route.params.idNombrada }}
-                </h6>
+                <h5 class="text-oxxean-primary font-weight-bold mb-0">
+                    Colaboradores Nombrada #{{ nombradaActiva?.idNombrada }} - {{ nombradaActiva?.tipoTurno?.tipoTurno }}
+                </h5>
                 <button class="btn btn-sm btn-secondary btn-size-oxxean" @click="router.push({ name: 'Nombrada' })">
                     <i class="fas fa-times"></i> Cerrar
                 </button>
+            </div>
+            
+
+            <div class="form-row shadow-sm bg-light my-2 m-1 rounded-lg">
+                <div class="col mb-2">
+                    <label class="text-muted mb-0 d-block">Fecha:</label>
+                    <span class="font-weight-bold">
+                        {{ new Date(nombradaActiva?.fechaCreacion).toLocaleDateString('es-CL') }}
+                    </span>
+                </div>
+                <div class="col mb-2">
+                    <label class="text-muted mb-0 d-block">Empresa:</label>
+                    <span class="font-weight-bold">{{ nombradaActiva?.empresa?.nombreEmpresa }}</span>
+                </div>
+                <div class="col mb-2">
+                    <label class="text-muted mb-0 d-block">Operación:</label>
+                    <span class="font-weight-bold">{{ nombradaActiva?.tipoOperacion?.tipoOperacion }}</span>
+                </div>
+                <div class="col mb-2">
+                    <label class="text-muted mb-0 d-block">Tipo Nombrada:</label>
+                    <span class="font-weight-bold">{{ nombradaActiva?.tipoNombrada?.tipoNombrada }}</span>
+                </div>
+                <div class="col mb-2">
+                    <label class="text-muted mb-0 d-block">Responsable:</label>
+                    <span class="font-weight-bold">{{ nombradaActiva?.user?.nombreUsuario }}</span>
+                </div>
             </div>
 
             <DataTableComponents 
@@ -168,13 +225,13 @@
                 :columns="columnasEmpleados" 
                 :loading="loadingDetalle"
                 filterKey="nombreCompleto"
-                searchPlaceholder="Filtrar por nombre..."
+                searchPlaceholder="nombre..."
             >
                 <template #cell-tipoEstadoEmpleado="{ item }">
-                    <span class="badge badge-pill font-weight-bold py-2" 
+                    <span class="d-flex align-items-center badge badge-pill font-weight-bold p-2" 
                         :class="{
                             'bg-danger text-white': item.idTipoEstadoEmpleado === 1,
-                            'bg-warning text-dark': item.idTipoEstadoEmpleado === 2,
+                            'bg-warning text-white': item.idTipoEstadoEmpleado === 2,
                             'bg-success text-white': item.idTipoEstadoEmpleado === 3,
                             'bg-secondary text-white': !item.idTipoEstadoEmpleado || item.idTipoEstadoEmpleado > 3
                         }">
@@ -182,8 +239,13 @@
                         {{ item.tipoEstadoEmpleado }}
                     </span>
                 </template>
+                <template #cell-sueldoBaseTarifario="{ item }">
+                    <span class="font-weight-bold">
+                        ${{ item.sueldoBaseTarifario?.toLocaleString('es-CL') }}
+                    </span>
+                </template>
                 <template #actions="{ item }">
-                    <button class="btn btn-sm btn-light border text-oxxean-primary shadow-sm" 
+                    <button class="btn btn-sm btn-light" 
                             @click="verContrato(item)" 
                             title="Ver Contrato Digital">
                         <i class="fa-solid fa-file-signature"></i>

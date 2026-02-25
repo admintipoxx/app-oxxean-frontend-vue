@@ -104,14 +104,14 @@ onMounted(fetchUsers);
         <template #actions="{ item }">
           <button 
             @click="openEditModal(item)" 
-            class="btn btn-sm btn-light border mr-1 text-primary shadow-sm"
+            class="btn btn-sm btn-warning mr-1 text-white "
             title="Editar usuario"
           >
             <i class="fas fa-edit"></i>
           </button>
           <button 
             @click="confirmDelete(item.idUsuario)" 
-            class="btn btn-sm btn-light border text-danger shadow-sm"
+            class="btn btn-sm btn-danger "
             title="Eliminar usuario"
             :disabled="item.status === 0"
           >

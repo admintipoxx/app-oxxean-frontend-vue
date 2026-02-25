@@ -134,7 +134,7 @@ const exportExcel = () => {
 
     <div class="table-wrapper shadow-sm">
       <div class="table-responsive">
-        <table class="table  table-hover mb-0  fixed-layout">
+        <table class="table  table-striped mb-0  fixed-layout">
           <thead class="bg-oxxean-primary text-white">
             <tr>
               <th 

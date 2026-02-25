@@ -49,3 +49,13 @@ export const eliminarTarifario = async (id) => {
         throw error.response?.data || error;
     }
 };
+
+export const obtenerTarifarioPorIdTipoLabor = async (idTipoLabor) => {
+    try {
+        const response = await api.get(`/tarifario/tipo-labor/${idTipoLabor}`);
+        return response.data; 
+    } catch (error) {
+        console.error(`Error al eliminar tarifario ${id}:`, error.response?.data || error.message);
+        throw error.response?.data || error;
+    }
+};

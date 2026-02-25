@@ -149,10 +149,10 @@ onMounted(cargarDatos);
             </template>
 
             <template #actions="{ item }">
-                <button @click="abrirModalEditar(item)" class="btn btn-sm btn-light border mr-1 text-primary shadow-sm">
+                <button @click="abrirModalEditar(item)" class="btn btn-sm btn-warning text-white mr-1">
                     <i class="fas fa-edit"></i>
                 </button>
-                <button @click="confirmarEliminar(item.idTipoRegimenPrevisional)" class="btn btn-sm btn-light border text-danger shadow-sm">
+                <button @click="confirmarEliminar(item.idTipoRegimenPrevisional)" class="btn btn-sm btn-danger">
                     <i class="fa-solid fa-trash-can"></i>
                 </button>
             </template>

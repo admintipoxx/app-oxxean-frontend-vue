@@ -39,12 +39,12 @@
   const idTarifario = ref()
 
   const columnsDisponibles = [
-      { key: 'selection', label: '', width: '5%' }, 
+      { key: 'selection', label: 'Seleccion', width: '5%' }, 
       { key: 'numeroDocumentoEmpleado', label: 'N° Doc', width: '13%' },
       { key: 'nombreCompleto', label: 'Nombre', width: '30%' },
       { key: 'tipoLabor', label: 'Labor', width: '30%' },
       { key: 'sueldoBaseTarifario', label: 'Sueldo Base', width: '15%' },
-      { key: 'status', label: 'Estado', width: '15%' }
+      { key: 'status', label: 'Estado', width: '10%' }
   ];
 
   const hoy = new Date().toISOString().split('T')[0];
@@ -242,6 +242,7 @@
           didOpen: () => { Swal.showLoading(); }
       });
       await crearNombrada(payload);
+      console.log(payload)
       
       await Swal.fire({
           icon: 'success',
@@ -262,22 +263,6 @@
 
   const showModalContrato = ref(false);
   const contratoData = ref(null);
-
-  const verContrato = (empleado) => {
-      contratoData.value = {
-          fecha: new Date().toLocaleDateString('es-CL'),
-          turno: `TUR. ${idTipoTurnoSeleccionado.value}`, // Dinámico según el select
-          idRelacionLaboral: '3434340.0',
-          nave: "SEM 05/2026",
-          empresa: empleado.datosOrganizacionEmpleado.empresa.nombreEmpresa,
-          rutEmpresa: empleado.datosOrganizacionEmpleado.empresa.rutEmpresa,
-          trabajador: empleado.nombreCompleto,
-          rutTrabajador: empleado.numeroDocumentoEmpleado,
-          faena: empleado.tipoLabor,
-          valorTurno: 22170 
-      };
-      showModalContrato.value = true;
-  };
 
 const showModalCargo = ref(false);
 const empleadoSeleccionadoParaCargo = ref(null);
@@ -326,14 +311,14 @@ const abrirModalCargo = (empleado) => {
     <div class="bg-white shadow rounded-lg p-3 mb-2">
       <div class="d-flex justify-content-between align-items-center mb-3">
         <h5 class="text-oxxean-primary font-weight-bold mb-0">
-          <i class="fas fa-users-viewfinder mr-2"></i>Seleccionar Colaboradores Eventuales
+          Seleccionar Colaboradores Eventuales
         </h5>
         <button class="btn-oxxean-primary btn-size-oxxean btn-sm" @click="agregarANomina" :disabled="tempChecked.length === 0">
           <i class="fas fa-arrow-down mr-1"></i> Añadir ({{ tempChecked.length }})
         </button>
       </div>
 
-      <DataTableComponents :data="empleadosDisponibles" :columns="columnsDisponibles" :loading="loading" filterKey="nombreCompleto">
+      <DataTableComponents :data="empleadosDisponibles" :columns="columnsDisponibles" :loading="loading" filterKey="nombreCompleto" searchPlaceholder="nombre">
         <template #cell-selection="{ item }">
           <input type="checkbox" :value="item.idEmpleado" v-model="tempChecked" class="custom-checkbox" :disabled="item.idTipoEstadoEmpleado !== 3">
         </template>
@@ -341,7 +326,13 @@ const abrirModalCargo = (empleado) => {
           <div class="font-weight-bold text-dark">{{ formatCurrency(item.sueldoBaseTarifario) }}</div>
         </template>
         <template #cell-status="{ item }">
-          <span class="d-flex align-items-center font-weight-bold" :class="{'text-success': item.idTipoEstadoEmpleado === 3, 'text-warning': item.idTipoEstadoEmpleado === 1, 'text-danger': item.idTipoEstadoEmpleado === 2}">
+          <span class="d-flex align-items-center badge badge-pill font-weight-bold p-2" 
+          :class="{
+            'bg-success text-white': item.idTipoEstadoEmpleado === 3, 
+            'bg-warning text-white': item.idTipoEstadoEmpleado === 1, 
+            'bg-danger text-white': item.idTipoEstadoEmpleado === 2
+          }">
+            <i class="fas fa-circle mr-1" style="font-size: 0.6rem;"></i>
             {{ item.tipoEstadoEmpleado }}
           </span>
         </template>
@@ -352,7 +343,7 @@ const abrirModalCargo = (empleado) => {
       <div class="row align-items-center mb-3">
         <div class="col-md-6">
           <h5 class="text-oxxean-primary font-weight-bold mb-0">
-            <i class="fas fa-clipboard-list mr-2"></i>Nómina de la Nombrada
+            Nómina de la Nombrada
           </h5>
         </div>
       </div>
@@ -441,21 +432,15 @@ const abrirModalCargo = (empleado) => {
                 <td class="text-right pr-3 py-2">
                   <div class="btn-group">
                     <button class="btn btn-sm btn-light border text-oxxean-primary shadow-sm mr-1" 
-                      @click="verContrato(item)" 
-                      title="Ver Contrato Digital">
-                      <i class="fa-solid fa-file-signature"></i>
-                    </button>
-                    
-                    <button class="btn btn-sm btn-light border text-oxxean-primary shadow-sm mr-1" 
                       @click="abrirModalCargo(item)" 
                       title="Asignar Cargo/Tarifario">
                       <i class="fa-solid fa-user-tag"></i>
                     </button>
                     
-                    <button class="btn btn-sm btn-outline-danger border shadow-sm " 
+                    <button class="btn btn-sm btn-danger  " 
                       @click="quitarDeNomina(item.idEmpleado)"
                       title="Quitar de la lista">
-                      <i class="fa-solid fa-circle-xmark"></i>
+                      <i class="fa-solid fa-trash-can"></i>
                     </button>
                   </div>
                 </td>

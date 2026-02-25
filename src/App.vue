@@ -8,7 +8,9 @@
   const isSidebarCollapsed = ref(true);
   const isInitialLoad = ref(true);
 
-  const showSidebar = computed(() => route.path !== '/');
+  const showSidebar = computed(() => {
+    return route.path !== '/' && !route.meta.hideLayout;
+  });
 
   const handleSidebarToggle = (collapsedState) => {
     isSidebarCollapsed.value = collapsedState;
@@ -29,6 +31,7 @@
     triggerNoAnimate();
   });
 </script>
+
 <template>
   <div class="app-container bg-light" :class="{ 'no-animate': isInitialLoad }">
     <Sidebar v-if="showSidebar" @toggle="handleSidebarToggle" />
@@ -46,6 +49,7 @@
 </template>
 
 <style scoped>
+/* Tu CSS se mantiene exactamente igual */
 .app-container {
   display: flex;
   min-height: 100vh;

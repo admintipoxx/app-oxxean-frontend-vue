@@ -81,16 +81,16 @@
       </template>
       <template #actions="{ item }">
         <div class="d-flex flex-nowrap">
-          <button class="btn btn-sm btn-light border text-oxxean-primary mr-1 shadow-sm" @click="prepararCambioEstado(item)" title="Cambiar Estado de Seguridad">
+          <button class="btn btn-sm btn-dark mr-1 shadow-sm" @click="prepararCambioEstado(item)" title="Cambiar Estado de Seguridad">
             <i class="fa-solid fa-user-lock"></i>
           </button>
-          <button class="btn btn-sm btn-light border text-oxxean-primary mr-1 shadow-sm" @click="$router.push({ name: 'ActualizarFichaEmpleado', params: { idEmpleado: item.idEmpleado } })">
+          <button class="btn btn-sm btn-warning text-white mr-1 shadow-sm" @click="$router.push({ name: 'ActualizarFichaEmpleado', params: { idEmpleado: item.idEmpleado } })">
             <i class="fas fa-edit"></i>
           </button>
-          <button class="btn btn-sm btn-light border text-oxxean-primary mr-1 shadow-sm" @click="prepararCambioFoto(item)" title="Cambiar Foto">
+          <button class="btn btn-sm btn-light mr-1 shadow-sm" @click="prepararCambioFoto(item)" title="Cambiar Foto">
             <i class="fa-solid fa-camera"></i>
           </button>
-          <button class="btn btn-sm btn-light border text-oxxean-primary shadow-sm">
+          <button class="btn btn-sm btn-danger shadow-sm">
             <i class="fa-solid fa-trash-can"></i>
           </button>
         </div>

@@ -30,6 +30,12 @@ const routes = [
     name: 'NombradaEmpleados',
     component: () => import('../views/Nombradas.vue')
   },
+  {
+    path: '/firmaNombrada/:idNombrada/:idEmpleado/:idContrato',
+    name: 'FirmaNombrada',
+    component: () => import('../views/FirmaContratoEventuales.vue'),
+    meta: { hideLayout: true }
+  },
   // Gestion de Personas
   {
     path: '/gestion-personas',
