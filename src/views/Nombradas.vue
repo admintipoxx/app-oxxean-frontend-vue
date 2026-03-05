@@ -2,9 +2,10 @@
     import { ref, onMounted, watch } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
     import DataTableComponents from '@/utils/DataTableComponents.vue';
-    import { obtenerTodasLasNombradas, obtenerNombradaPorId } from '@/api/nombradaApi';
+    import { obtenerTodasLasNombradas, obtenerNombradaPorId, eliminarNombrada } from '@/api/nombradaApi';
     import ModalContratoEmpleado from '@/components/GestionPersonas/Nombradas/ModalContratoEmpleado.vue';
     import { obtenerTarifarioPorIdTipoLabor } from '@/api/tarifarioApi';
+    import Swal from 'sweetalert2';
 
     const route = useRoute();
     const router = useRouter();
@@ -14,7 +15,6 @@
     const loadingMaestro = ref(true);
     const loadingDetalle = ref(false);
 
-    // --- ESTADOS PARA EL CONTRATO ---
     const showModalContrato = ref(false);
     const contratoData = ref(null);
     const nombradaActiva = ref(null); 
@@ -33,15 +33,15 @@
 
     const columnasEmpleados = [
         { key: 'tipoEstadoEmpleado', label: 'Estado'},
-        { key: 'numeroDocumentoEmpleado', label: 'Documento',  },
+        { key: 'numeroDocumentoEmpleado', label: 'Documento'},
         { key: 'apellidos', label: 'Apellidos'},
         { key: 'nombreCompleto', label: 'Nombre' },
         { key: 'tipoLabor', label: 'Cargo'},
-        { key: 'sueldoBaseTarifario', label: 'Sueldo Base', },
-        { key: 'DT_rel_Lab_Id', label: 'Rel.Lab.ID DT', },
+        { key: 'sueldoBaseTarifario', label: 'Sueldo Base'},
+        { key: 'DT_rel_Lab_Id', label: 'Rel.Lab.ID DT'},
         { key: 'DT_Nombrada_Id', label: 'DT Id Nombrada'},
         { key: 'estadoFirmaContratoDigital', label: 'Firma Digital'},
-        { key: 'DT_RelacionLaboral', label: 'DT Relacioón Laboral'},
+        { key: 'DT_RelacionLaboral', label: 'DT Relación Laboral'},
         { key: 'estadoEnvioContrato', label: 'Contrato Digital'},
         { key: 'DT_TipoJornada', label: 'DT Jornada'}
     ];
@@ -83,23 +83,18 @@
             nombradaActiva.value = data; 
 
             if (data && data.empleados) {
-                // Mapeamos los empleados y buscamos su tarifa
                 const empleadosConSueldo = await Promise.all(data.empleados.map(async (e) => {
                     const emp = e.empleado;
                     const idLabor = emp.informacionLaboralEmpleado?.tipoLabor?.idTipoLabor;
-                    
                     let sueldoBase = 0;
-
                     if (idLabor) {
                         try {
-                            // Llamada a tu nuevo endpoint de NestJS
                             const tarifario = await obtenerTarifarioPorIdTipoLabor(idLabor);
                             sueldoBase = tarifario.sueldoBaseTarifario; 
                         } catch (err) {
                             console.warn(`Sin tarifa para labor ${idLabor}`);
                         }
                     }
-
                     return {
                         ...emp,
                         idEmpleado: emp.idEmpleado,
@@ -109,11 +104,9 @@
                         nombreCompleto: emp.nombreEmpleado,
                         apellidos: `${emp.primerApellidoEmpleado} ${emp.segundoApellidoEmpleado || ''}`,
                         tipoLabor: emp.informacionLaboralEmpleado?.tipoLabor?.tipoLabor || 'N/A',
-                        // Agregamos el campo para la tabla
                         sueldoBaseTarifario: sueldoBase 
                     };
                 }));
-
                 empleadosDeNombrada.value = empleadosConSueldo;
             }
         } catch (error) {
@@ -123,7 +116,6 @@
         }
     };
 
-    // --- FUNCIÓN PARA VER CONTRATO ---
     const verContrato = (empleado) => {
         contratoData.value = {
             fecha: new Date(nombradaActiva.value?.fechaCreacion).toLocaleDateString('es-CL') || new Date().toLocaleDateString('es-CL'),
@@ -140,15 +132,46 @@
         showModalContrato.value = true;
     };
 
+    // ── FIX: función eliminar con confirmación ────────────────────────────────
+    const confirmarEliminar = async (id) => {
+        const result = await Swal.fire({
+            title: '¿Eliminar nombrada?',
+            text: `Se eliminará la nombrada #${id} y todos sus colaboradores.`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Sí, eliminar',
+            cancelButtonText: 'Cancelar'
+        });
+
+        if (!result.isConfirmed) return;
+
+        try {
+            Swal.fire({ title: 'Eliminando...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+            await eliminarNombrada(id);
+
+            // Si el detalle abierto es el que se eliminó, cerrarlo
+            if (route.params.idNombrada == id) {
+                router.push({ name: 'Nombrada' });
+            }
+
+            await fetchNombradas();
+
+            Swal.fire({ icon: 'success', text: 'Nombrada eliminada correctamente', confirmButtonColor: '#1E6181' });
+        } catch (error) {
+            Swal.fire({ icon: 'error', title: 'Error', text: error.message || 'No se pudo eliminar la nombrada', confirmButtonColor: '#1E6181' });
+        }
+    };
+
+    const seleccionarNombrada = (id) => {
+        router.push({ name: 'NombradaEmpleados', params: { idNombrada: id } });
+    };
+
     watch(() => route.params.idNombrada, (newId) => {
         console.log("Cambiando a Nombrada ID:", newId);
         fetchDetalleNombrada(newId);
     }, { immediate: true }); 
-
-    const seleccionarNombrada = (id) => {
-        router.push({ name: 'NombradaEmpleados', params: { idNombrada: id } });
-        
-    };
 
     onMounted(fetchNombradas);
 </script>
@@ -167,16 +190,28 @@
             >
                 <template #actions="{ item }">
                     <div class="d-flex flex-nowrap align-items-center">
-                        <button class="btn btn-sm btn-light text-oxxean-primary mr-2" @click="seleccionarNombrada(item.idNombrada)">
+                        <!-- DT -->
+                        <button class="btn btn-sm btn-light text-oxxean-primary mr-2" 
+                            @click="seleccionarNombrada(item.idNombrada)"
+                            title="Ver en DT">
                             <img src="/icons/dt.ico" width="18" alt="">
                         </button>
-                        <button class="btn btn-sm btn-warning text-white mr-2" @click="seleccionarNombrada(item.idNombrada)">
+                        <!-- Editar -->
+                        <button class="btn btn-sm btn-warning text-white mr-2" 
+                            @click="seleccionarNombrada(item.idNombrada)"
+                            title="Editar">
                             <i class="fa-solid fa-pen-to-square"></i>
                         </button>
-                        <button class="btn btn-sm btn-danger mr-2" @click="seleccionarNombrada(item.idNombrada)">
+                        <!-- FIX: Eliminar ahora llama a confirmarEliminar -->
+                        <button class="btn btn-sm btn-danger mr-2" 
+                            @click="confirmarEliminar(item.idNombrada)"
+                            title="Eliminar">
                             <i class="fa-solid fa-trash-can"></i>
                         </button>
-                        <button class="btn btn-sm btn-secondary  text-white" @click="seleccionarNombrada(item.idNombrada)">
+                        <!-- Ver detalle -->
+                        <button class="btn btn-sm btn-secondary text-white" 
+                            @click="seleccionarNombrada(item.idNombrada)"
+                            title="Ver detalle">
                             <i class="fas fa-eye"></i>
                         </button>
                     </div>
@@ -193,7 +228,6 @@
                     <i class="fas fa-times"></i> Cerrar
                 </button>
             </div>
-            
 
             <div class="form-row shadow-sm bg-light my-2 m-1 rounded-lg">
                 <div class="col mb-2">
@@ -253,6 +287,7 @@
                 </template>
             </DataTableComponents>
         </div>
+
         <ModalContratoEmpleado 
             v-if="showModalContrato && contratoData" 
             :show="showModalContrato" 
