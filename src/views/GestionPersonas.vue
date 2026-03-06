@@ -35,7 +35,7 @@
         nombreCompleto: `${emp.nombreEmpleado} ${emp.primerApellidoEmpleado} ${emp.segundoApellidoEmpleado || ''}`,
         empresaNombre: emp.datosOrganizacionEmpleado?.empresa?.nombreEmpresa || 'N/A',
         tipoLabor: emp.informacionLaboralEmpleado?.tipoLabor?.tipoLabor || 'N/A',
-        jefaturaNombre: emp.datosOrganizacionEmpleado?.user?.nombreUsuario || 'Sin asignar',
+        jefaturaNombre: emp.datosOrganizacionEmpleado?.jefaturaSupervisor?.nombreUsuario || 'Sin asignar',
         idTipoEstadoEmpleado: emp.tipoEstadoEmpleado.idTipoEstadoEmpleado, 
         textoEstado: emp.tipoEstadoEmpleado?.tipoEstadoEmpleado || 'N/A'
       }));
